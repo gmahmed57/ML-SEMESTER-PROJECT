@@ -1,0 +1,14 @@
+version: 1
+seed: 42
+agent_name: agent1_stylometric
+selection_metric: pr_auc
+tie_break: brier_score
+candidates:
+  - decision_tree
+  - random_forest
+  - adaboost
+  - svm_rbf
+clustering:
+  - kmeans
+  - agglomerative
+  - dbscan

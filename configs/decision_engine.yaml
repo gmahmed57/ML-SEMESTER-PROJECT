@@ -1,0 +1,27 @@
+version: 1
+frozen: false
+min_words: 40
+max_chars: 30000
+language_guard:
+  enabled: true
+  min_function_word_ratio: null
+fusion:
+  method: logistic_stacker
+  intercept: null
+  weight_agent1: null
+  weight_agent2: null
+  prob_clip: 1.0e-4
+thresholds:
+  target_human_fpr: 0.01
+  ai: null
+  human: null
+disagreement:
+  partial_delta: null
+  strong_delta: null
+allow_single_agent: false
+sentence:
+  window_min_words: 40
+  window_max_words: 120
+  ai_leaning: null
+  human_leaning: null
+  max_explained_sentences: 40

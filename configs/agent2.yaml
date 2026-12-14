@@ -1,0 +1,17 @@
+version: 1
+seed: 42
+agent_name: agent2_ngram
+selection_metric: pr_auc
+tie_break: brier_score
+vectorizer:
+  word_ngram_range: [1, 3]
+  word_min_df: 3
+  word_max_features: 30000
+  char_ngram_range: [3, 5]
+  char_min_df: 5
+  char_max_features: 30000
+candidates:
+  - complement_nb
+  - linear_svc_calibrated
+  - random_forest
+  - adaboost
