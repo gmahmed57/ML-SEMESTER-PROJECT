@@ -1,83 +1,153 @@
 import React, { useEffect, useState } from "react";
 import { fetchModelsStatus } from "../api/client";
 
-interface EvalBlock {
+interface MetricsBlock {
   n_samples: number;
-  agent1_stylometric: { roc_auc: number; pr_auc: number; brier_score: number; human_fpr: number };
-  agent2_ngram: { roc_auc: number; pr_auc: number; brier_score: number; human_fpr: number };
-  langgraph_coordinator: {
-    roc_auc: number;
-    pr_auc: number;
-    brier_score: number;
-    human_fpr: number;
-    uncertain_rate: number;
-  };
+  pr_auc: number;
+  roc_auc: number;
+  brier_score: number;
+  f1: number;
+  precision: number;
+  recall: number;
+  human_fpr: number;
+}
+
+interface EvalMatrixRow {
+  n_samples: number;
+  agent1_stylometric: MetricsBlock;
+  agent2_ngram: MetricsBlock;
+  langgraph_coordinator: MetricsBlock & { uncertain_rate: number };
 }
 
 export function MetricsDashboard(): React.JSX.Element {
-  const [matrix, setMatrix] = useState<Record<string, EvalBlock> | null>(null);
+  const [matrix, setMatrix] = useState<Record<string, EvalMatrixRow> | null>(null);
+  const [agent1Meta, setAgent1Meta] = useState<{ test_metrics?: MetricsBlock; selected_algorithm?: string } | null>(null);
+  const [agent2Meta, setAgent2Meta] = useState<{ test_metrics?: MetricsBlock; selected_algorithm?: string } | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     void fetchModelsStatus()
       .then((res) => {
-        const rep = res.cross_dataset_report as { evaluation_matrix?: Record<string, EvalBlock> } | undefined;
+        const rep = res.cross_dataset_report as { evaluation_matrix?: Record<string, EvalMatrixRow> } | undefined;
         if (rep?.evaluation_matrix) setMatrix(rep.evaluation_matrix);
+        const a1 = res.agent1 as { metadata?: { test_metrics?: MetricsBlock; selected_algorithm?: string } } | undefined;
+        const a2 = res.agent2 as { metadata?: { test_metrics?: MetricsBlock; selected_algorithm?: string } } | undefined;
+        if (a1?.metadata) setAgent1Meta(a1.metadata);
+        if (a2?.metadata) setAgent2Meta(a2.metadata);
       })
-      .catch(() => setMatrix(null));
+      .catch(() => setError("Unable to load benchmark reports from backend."));
   }, []);
 
+  const combined = matrix?.combined_test;
+
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
-      <section className="vt-card vt-animate-in">
-        <h2 style={{ margin: "0 0 6px", fontSize: "16px" }}>
-          Cross-Dataset & Multi-Agent Evaluation Matrix
-        </h2>
-        <p style={{ margin: "0 0 14px", fontSize: "12.5px", color: "var(--ink-muted)" }}>
-          All figures are loaded directly from locked test-set evaluation reports (zero hardcoded metrics).
+    <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+      {error && (
+        <div className="tx-card" role="alert" style={{ borderColor: "var(--tx-error)" }}>
+          {error}
+        </div>
+      )}
+
+      {/* Dataset & Language Coverage */}
+      <div className="tx-grid-2">
+        <section className="tx-card">
+          <h3 style={{ margin: "0 0 6px", fontSize: "15px", fontWeight: 600 }}>Dataset Coverage</h3>
+          <p style={{ margin: 0, fontSize: "13px", color: "var(--tx-ink-secondary)", lineHeight: 1.55 }}>
+            Evaluated on locked, group-disjoint test partitions from <strong>DAIGT V2</strong> (student essays, n=4,486) and <strong>HC3</strong> (Q&A across finance, medicine, Reddit, Wikipedia, n=6,500), with zero prompt or hash overlap.
+          </p>
+        </section>
+        <section className="tx-card">
+          <h3 style={{ margin: "0 0 6px", fontSize: "15px", fontWeight: 600 }}>Language & Scope Coverage</h3>
+          <p style={{ margin: 0, fontSize: "13px", color: "var(--tx-ink-secondary)", lineHeight: 1.55 }}>
+            Supports <strong>English prose (≥ 40 words)</strong>. Non-English text, source code, tables, and passages under 40 words are routed to <code>Uncertain</code> rather than scored.
+          </p>
+        </section>
+      </div>
+
+      {/* Visual Model Comparison Chart (Combined Test ROC-AUC) */}
+      {combined && (
+        <section className="tx-card">
+          <h3 style={{ margin: "0 0 4px", fontSize: "15px", fontWeight: 600 }}>
+            Model Comparison — Combined Cross-Dataset Test (n={combined.n_samples.toLocaleString()})
+          </h3>
+          <p style={{ margin: "0 0 16px", fontSize: "12.5px", color: "var(--tx-ink-secondary)" }}>
+            Comparing individual agents against the coordinated multi-agent decision engine on ROC-AUC and Human False-Positive Rate.
+          </p>
+          <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+            {[
+              { label: `Agent 1 (${agent1Meta?.selected_algorithm ?? "svm_rbf"})`, roc: combined.agent1_stylometric.roc_auc, fpr: combined.agent1_stylometric.human_fpr },
+              { label: `Agent 2 (${agent2Meta?.selected_algorithm ?? "linear_svc_calibrated"})`, roc: combined.agent2_ngram.roc_auc, fpr: combined.agent2_ngram.human_fpr },
+              { label: "Coordinated Multi-Agent System", roc: combined.langgraph_coordinator.roc_auc, fpr: combined.langgraph_coordinator.human_fpr, highlight: true },
+            ].map((row) => (
+              <div key={row.label} style={{ display: "flex", flexDirection: "column", gap: "5px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: "13px" }}>
+                  <span style={{ fontWeight: row.highlight ? 700 : 500 }}>{row.label}</span>
+                  <span style={{ color: "var(--tx-ink-secondary)" }}>
+                    ROC-AUC <strong>{row.roc.toFixed(4)}</strong> · Human FPR {(row.fpr * 100).toFixed(2)}%
+                  </span>
+                </div>
+                <div style={{ height: "8px", borderRadius: "999px", background: "var(--tx-surface-muted)", overflow: "hidden" }}>
+                  <div
+                    style={{
+                      width: `${(row.roc * 100).toFixed(1)}%`,
+                      height: "100%",
+                      background: row.highlight ? "var(--tx-orange)" : "#a3a3a3",
+                      borderRadius: "999px",
+                    }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Detailed Metrics Table */}
+      <section className="tx-card">
+        <h3 style={{ margin: "0 0 4px", fontSize: "15px", fontWeight: 600 }}>
+          Locked Test-Set Evaluation Metrics
+        </h3>
+        <p style={{ margin: "0 0 14px", fontSize: "12.5px", color: "var(--tx-ink-secondary)" }}>
+          All figures are loaded directly from serialized evaluation reports (`reports/`).
         </p>
 
         {!matrix ? (
-          <p style={{ fontSize: "13px", color: "var(--ink-muted)" }}>Not measured / loading...</p>
+          <p style={{ fontSize: "13px", color: "var(--tx-ink-muted)" }}>Loading evaluation reports…</p>
         ) : (
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "13px" }}>
-            <thead>
-              <tr style={{ color: "var(--ink-muted)", borderBottom: "1px solid var(--border-subtle)" }}>
-                <th align="left" style={{ padding: "8px 6px" }}>Test Partition</th>
-                <th align="left" style={{ padding: "8px 6px" }}>N</th>
-                <th align="left" style={{ padding: "8px 6px" }}>Agent 1 ROC</th>
-                <th align="left" style={{ padding: "8px 6px" }}>Agent 2 ROC</th>
-                <th align="left" style={{ padding: "8px 6px" }}>Coordinator ROC</th>
-                <th align="left" style={{ padding: "8px 6px" }}>Human FPR</th>
-                <th align="left" style={{ padding: "8px 6px" }}>Uncertain Rate</th>
-              </tr>
-            </thead>
-            <tbody>
-              {Object.entries(matrix).map(([name, m]) => (
-                <tr key={name} style={{ borderBottom: "1px solid var(--border-subtle)" }}>
-                  <td style={{ padding: "10px 6px", fontWeight: 600 }}>{name}</td>
-                  <td style={{ padding: "10px 6px" }}>{m.n_samples.toLocaleString()}</td>
-                  <td style={{ padding: "10px 6px" }}>{m.agent1_stylometric.roc_auc.toFixed(4)}</td>
-                  <td style={{ padding: "10px 6px" }}>{m.agent2_ngram.roc_auc.toFixed(4)}</td>
-                  <td style={{ padding: "10px 6px", fontWeight: 700, color: "var(--accent-orange)" }}>
-                    {m.langgraph_coordinator.roc_auc.toFixed(4)}
-                  </td>
-                  <td style={{ padding: "10px 6px" }}>{(m.langgraph_coordinator.human_fpr * 100).toFixed(2)}%</td>
-                  <td style={{ padding: "10px 6px" }}>{(m.langgraph_coordinator.uncertain_rate * 100).toFixed(1)}%</td>
+          <div className="tx-table-wrap">
+            <table className="tx-table">
+              <thead>
+                <tr>
+                  <th>Benchmark Partition</th>
+                  <th>N</th>
+                  <th>Precision</th>
+                  <th>Recall</th>
+                  <th>F1-Score</th>
+                  <th>ROC-AUC</th>
+                  <th>Human FPR</th>
+                  <th>Uncertain Rate</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {Object.entries(matrix).map(([name, m]) => {
+                  const c = m.langgraph_coordinator;
+                  return (
+                    <tr key={name}>
+                      <td style={{ fontWeight: 600 }}>{name}</td>
+                      <td>{m.n_samples.toLocaleString()}</td>
+                      <td>{c.precision.toFixed(4)}</td>
+                      <td>{c.recall.toFixed(4)}</td>
+                      <td>{c.f1.toFixed(4)}</td>
+                      <td style={{ fontWeight: 700, color: "var(--tx-orange)" }}>{c.roc_auc.toFixed(4)}</td>
+                      <td>{(c.human_fpr * 100).toFixed(2)}%</td>
+                      <td>{(c.uncertain_rate * 100).toFixed(1)}%</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
-      </section>
-
-      <section className="vt-card vt-animate-in">
-        <h3 style={{ margin: "0 0 8px", fontSize: "15px" }}>Known Limitations & Methodology</h3>
-        <ul style={{ margin: 0, paddingLeft: "18px", fontSize: "13px", color: "var(--ink-secondary)", lineHeight: 1.6 }}>
-          <li><strong>Minimum Length Guardrail:</strong> Passages under 40 words lack reliable stylometric variance and return <code>Uncertain</code>.</li>
-          <li><strong>ESL & Formal Writing:</strong> Non-native or highly formulaic human prose can show lower burstiness and trigger conservative flags.</li>
-          <li><strong>Paraphrased / Hybrid Text:</strong> Heavy human editing or paraphrasing degrades lexical n-gram recall.</li>
-          <li><strong>No LLM Calls:</strong> LangGraph coordinates classical ML models deterministically; no external LLM is queried.</li>
-        </ul>
       </section>
     </div>
   );

@@ -2,64 +2,113 @@ import React from "react";
 import type { AnalyzeResponse } from "../types/api";
 
 export function AgentComparisonCard({ data }: { data: AnalyzeResponse }): React.JSX.Element {
-  const agents = [
+  const stylo = data.agents.stylometric;
+  const ngram = data.agents.ngram;
+
+  const sentScores = data.sentences.map((s) => s.ai_probability);
+  const sentMean =
+    sentScores.length > 0 ? sentScores.reduce((a, b) => a + b, 0) / sentScores.length : null;
+  const sentStd =
+    sentScores.length > 1 && sentMean !== null
+      ? Math.sqrt(sentScores.reduce((a, b) => a + (b - sentMean) ** 2, 0) / sentScores.length)
+      : null;
+
+  const cards = [
     {
-      title: "Agent 1 — Stylometric & Structural",
-      subtitle: "Trained on DAIGT V2 (20 handcrafted writing-rhythm features)",
-      info: data.agents.stylometric,
+      name: "Stylometric & Burstiness Patterns",
+      explanation:
+        "Evaluates sentence-length variance (burstiness), vocabulary richness (TTR, hapax legomena), punctuation cadence, and readability.",
+      score: stylo.p_ai !== null ? `${(stylo.p_ai * 100).toFixed(1)}% AI` : "Unavailable",
+      pct: stylo.p_ai !== null ? stylo.p_ai * 100 : 0,
+      meta: `Algorithm: ${stylo.algorithm} · ${stylo.latency_ms} ms`,
+      signals: stylo.reasons,
     },
     {
-      title: "Agent 2 — Lexical N-Gram & TF-IDF",
-      subtitle: "Trained on HC3 (60,000 word + character n-grams)",
-      info: data.agents.ngram,
+      name: "Lexical & N-Gram Patterns",
+      explanation:
+        "Evaluates word (1–3) and character (3–5) TF-IDF distributions to detect formulaic transitions and repetitive phrasing.",
+      score: ngram.p_ai !== null ? `${(ngram.p_ai * 100).toFixed(1)}% AI` : "Unavailable",
+      pct: ngram.p_ai !== null ? ngram.p_ai * 100 : 0,
+      meta: `Algorithm: ${ngram.algorithm} · ${ngram.latency_ms} ms`,
+      signals: ngram.reasons,
+    },
+    {
+      name: "Sentence-Level Consistency",
+      explanation:
+        "Measures how uniformly AI-leaning signals appear across individual 3-sentence contextual windows in the document.",
+      score:
+        sentStd !== null
+          ? `SD ${(sentStd * 100).toFixed(1)}% (Mean ${(sentMean! * 100).toFixed(1)}%)`
+          : "Not measured",
+      pct: sentMean !== null ? sentMean * 100 : 0,
+      meta: `${data.sentences.length} sentences evaluated`,
+      signals: [],
+    },
+    {
+      name: "Model Agreement & Consensus",
+      explanation:
+        "Compares calibrated probabilities between the two independent detectors. Large disagreements withhold a single verdict.",
+      score: `${data.agreement_status.toUpperCase()}`,
+      pct: data.agreement_delta !== null ? Math.min(100, data.agreement_delta * 100) : 0,
+      meta:
+        data.agreement_delta !== null
+          ? `Probability delta: ${(data.agreement_delta * 100).toFixed(1)} percentage points`
+          : "Delta unavailable",
+      signals: [],
     },
   ];
 
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "18px" }}>
-      {agents.map((a) => {
-        const pct = a.info.p_ai !== null ? (a.info.p_ai * 100).toFixed(1) : null;
-        return (
-          <section key={a.title} className="vt-card vt-animate-in" style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-            <div>
-              <h3 style={{ margin: 0, fontSize: "15.5px" }}>{a.title}</h3>
-              <p style={{ margin: "2px 0 0", fontSize: "12px", color: "var(--ink-muted)" }}>
-                {a.subtitle}
-              </p>
+    <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
+      <div className="tx-grid-2">
+        {cards.map((c) => (
+          <section key={c.name} className="tx-card" style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "12px" }}>
+              <h3 style={{ margin: 0, fontSize: "15px", fontWeight: 600 }}>{c.name}</h3>
+              <span style={{ fontSize: "14px", fontWeight: 700, color: "var(--tx-orange)", whiteSpace: "nowrap" }}>
+                {c.score}
+              </span>
             </div>
 
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", background: "var(--bg-canvas)", padding: "14px", borderRadius: "14px" }}>
-              <div>
-                <div style={{ fontSize: "11.5px", color: "var(--ink-muted)" }}>Calibrated AI Probability</div>
-                <div style={{ fontSize: "28px", fontWeight: 800 }}>
-                  {pct !== null ? `${pct}%` : "Skipped"}
-                </div>
-              </div>
-              <div style={{ textAlign: "right", fontSize: "12px", color: "var(--ink-secondary)" }}>
-                <div>Model: <strong>{a.info.algorithm}</strong></div>
-                <div>Latency: {a.info.latency_ms} ms</div>
-              </div>
+            <p style={{ margin: 0, fontSize: "13px", color: "var(--tx-ink-secondary)", lineHeight: 1.5 }}>
+              {c.explanation}
+            </p>
+
+            <div style={{ height: "6px", borderRadius: "999px", background: "var(--tx-surface-muted)", overflow: "hidden" }}>
+              <div
+                style={{
+                  width: `${Math.max(0, Math.min(100, c.pct))}%`,
+                  height: "100%",
+                  background: "var(--tx-orange)",
+                  borderRadius: "999px",
+                }}
+              />
             </div>
 
-            <div>
-              <div style={{ fontSize: "12px", fontWeight: 700, marginBottom: "6px", color: "var(--ink-secondary)" }}>
-                Detected Signals
-              </div>
-              {a.info.reasons.length > 0 ? (
-                <ul style={{ margin: 0, paddingLeft: "18px", fontSize: "12.5px", color: "var(--ink-secondary)", lineHeight: 1.5 }}>
-                  {a.info.reasons.map((r, i) => (
-                    <li key={`${r.code}-${i}`}>{r.message}</li>
-                  ))}
-                </ul>
-              ) : (
-                <p style={{ margin: 0, fontSize: "12px", color: "var(--ink-muted)" }}>
-                  No strong individual signal recorded.
-                </p>
-              )}
-            </div>
+            <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)" }}>{c.meta}</div>
+
+            {c.signals.length > 0 && (
+              <ul style={{ margin: 0, paddingLeft: "18px", fontSize: "12.5px", color: "var(--tx-ink-secondary)", lineHeight: 1.5 }}>
+                {c.signals.map((r, i) => (
+                  <li key={`${r.code}-${i}`}>{r.message}</li>
+                ))}
+              </ul>
+            )}
           </section>
-        );
-      })}
+        ))}
+      </div>
+
+      <section className="tx-card" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px" }}>
+        <div>
+          <div style={{ fontSize: "14px", fontWeight: 600 }}>Perplexity (LLM Token Likelihood)</div>
+          <p style={{ margin: "4px 0 0", fontSize: "13px", color: "var(--tx-ink-secondary)" }}>
+            Not used — Textora relies strictly on calibrated classical ML models and does not query external LLMs for perplexity scoring.
+          </p>
+        </div>
+        <span style={{ fontSize: "12px", fontWeight: 600, color: "var(--tx-ink-muted)" }}>
+          Not measured by design
+        </span>
+      </section>
     </div>
   );
 }

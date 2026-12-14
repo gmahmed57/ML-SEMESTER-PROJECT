@@ -1,5 +1,5 @@
 import "./styles/tokens.css";
-import { ArrowRight, FileText, FileUp, ListChecks, PenLine, Search, Trash2, UploadCloud } from "lucide-react";
+import { ArrowRight, FileText, FileUp, ListChecks, PenLine, Trash2, UploadCloud } from "lucide-react";
 import React, { useState } from "react";
 import { analyzeText, extractTextFromFile } from "./api/client";
 import { AgentComparisonCard } from "./components/AgentComparisonCard";
@@ -34,7 +34,7 @@ export function App(): React.JSX.Element {
     if (!passage.trim()) return;
     setError(null);
     setLoading(true);
-    const minAnim = new Promise((res) => setTimeout(res, 1000));
+    const minAnim = new Promise((res) => setTimeout(res, 900));
     try {
       const [data] = await Promise.all([analyzeText(passage, false), minAnim]);
       setResult(data);
@@ -53,11 +53,11 @@ export function App(): React.JSX.Element {
       setUploadedName(extracted.filename);
       setText(extracted.text);
       setInputTab("paste");
-      const minAnim = new Promise((res) => setTimeout(res, 900));
+      const minAnim = new Promise((res) => setTimeout(res, 850));
       const [data] = await Promise.all([analyzeText(extracted.text, false), minAnim]);
       setResult(data);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not read document");
+      setError(e instanceof Error ? e.message : "Could not read uploaded document.");
     } finally {
       setLoading(false);
     }
@@ -71,317 +71,329 @@ export function App(): React.JSX.Element {
   };
 
   return (
-    <div className="tx-hero-bg" style={{ minHeight: "100vh" }}>
-      <div className="tx-hero-wave" />
-
-      <div style={{ position: "relative", zIndex: 1, maxWidth: "1140px", margin: "0 auto", padding: "22px 24px 64px" }}>
-        {/* Clean Header */}
-        <header
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            flexWrap: "wrap",
-            gap: "16px",
-            marginBottom: "34px",
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-            <img
-              src="/logo.png"
-              alt="Textora logo"
-              width={36}
-              height={36}
-              style={{ borderRadius: "9px", objectFit: "cover" }}
-            />
-            <span style={{ fontSize: "20px", fontWeight: 800, letterSpacing: "-0.02em" }}>
+    <div className="tx-shell">
+      <header className="tx-header">
+        <div className="tx-brand">
+          <img
+            src="/logo.png"
+            alt="Textora"
+            width={32}
+            height={32}
+            style={{ borderRadius: "7px", objectFit: "cover" }}
+          />
+          <div>
+            <div style={{ fontSize: "16px", fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1.2 }}>
               Textora
-            </span>
-            <span style={{ color: "#d1d5db" }}>|</span>
-            <span style={{ fontSize: "13px", color: "var(--ink-secondary)" }}>
+            </div>
+            <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>
               Understand the Origin of Every Text.
-            </span>
+            </div>
+          </div>
+        </div>
+
+        <nav className="tx-nav" aria-label="Main navigation">
+          {(
+            [
+              ["analyzer", "Analyzer"],
+              ["breakdown", "Signal Breakdown"],
+              ["benchmarks", "Benchmarks"],
+              ["about", "About"],
+            ] as const
+          ).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              className={`tx-nav-item ${navTab === key ? "active" : ""}`}
+              onClick={() => setNavTab(key)}
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+      </header>
+
+      {navTab === "analyzer" && (
+        <main style={{ display: "flex", flexDirection: "column", gap: "22px" }}>
+          <div>
+            <h1 style={{ margin: 0, fontSize: "28px", fontWeight: 700, letterSpacing: "-0.025em" }}>
+              AI Text Detector
+            </h1>
+            <p style={{ margin: "6px 0 0", fontSize: "14.5px", color: "var(--tx-ink-secondary)" }}>
+              Analyze text to identify AI-generated patterns with calibrated confidence and sentence-level insights.
+            </p>
           </div>
 
-          <nav style={{ display: "flex", gap: "24px" }} aria-label="Main navigation">
-            {(
-              [
-                ["analyzer", "Analyzer"],
-                ["breakdown", "Signal Breakdown"],
-                ["benchmarks", "Benchmarks"],
-                ["about", "About"],
-              ] as const
-            ).map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                className={`tx-nav-link ${navTab === key ? "active" : ""}`}
-                onClick={() => setNavTab(key)}
-              >
-                {label}
-              </button>
-            ))}
-          </nav>
-        </header>
-
-        {navTab === "analyzer" && (
-          <div style={{ display: "flex", flexDirection: "column", gap: "22px" }}>
-            {/* Hero Title */}
-            <div>
-              <h1 style={{ margin: 0, fontSize: "38px", fontWeight: 800, letterSpacing: "-0.03em", lineHeight: 1.1 }}>
-                AI Text Detector
-              </h1>
-              <p style={{ margin: "8px 0 0", fontSize: "15.5px", color: "var(--ink-secondary)" }}>
-                Check if your text is human-written or AI-generated with calibrated confidence and sentence-level highlights.
-              </p>
+          {error && (
+            <div className="tx-card" role="alert" style={{ borderColor: "var(--tx-error)", padding: "12px 16px" }}>
+              <strong style={{ color: "var(--tx-error)" }}>Error:</strong> {error}
             </div>
+          )}
 
-            {error && (
-              <div className="vt-card vt-animate-in" role="alert" style={{ borderColor: "#fca5a5", padding: "14px 18px" }}>
-                <strong style={{ color: "#b91c1c" }}>Notice:</strong> {error}
-              </div>
-            )}
-
-            {/* Main 2-Column Workspace */}
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "minmax(0, 1.35fr) minmax(320px, 1fr)",
-                gap: "22px",
-                alignItems: "stretch",
+          <div className="tx-grid-main">
+            {/* Left: Document Editor */}
+            <section
+              className={`tx-card ${dragActive ? "drop-active" : ""}`}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragActive(true);
               }}
+              onDragLeave={() => setDragActive(false)}
+              onDrop={handleDrop}
+              style={{ display: "flex", flexDirection: "column", gap: "14px", paddingTop: "10px" }}
             >
-              {/* Left Card: Input with 3 clean tabs */}
-              <section
-                className={`vt-card ${dragActive ? "vt-dropzone-active" : ""}`}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setDragActive(true);
-                }}
-                onDragLeave={() => setDragActive(false)}
-                onDrop={handleDrop}
-                style={{ display: "flex", flexDirection: "column", gap: "14px", padding: "16px 22px 22px" }}
-              >
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid var(--border-subtle)" }}>
-                  <div style={{ display: "flex", gap: "4px" }}>
-                    <button
-                      type="button"
-                      className={`tx-card-tab ${inputTab === "paste" ? "active" : ""}`}
-                      onClick={() => setInputTab("paste")}
-                    >
-                      <PenLine size={15} />
-                      Paste Text
-                    </button>
-                    <button
-                      type="button"
-                      className={`tx-card-tab ${inputTab === "upload" ? "active" : ""}`}
-                      onClick={() => setInputTab("upload")}
-                    >
-                      <UploadCloud size={15} />
-                      Upload Document
-                    </button>
-                    <button
-                      type="button"
-                      className={`tx-card-tab ${inputTab === "sample" ? "active" : ""}`}
-                      onClick={() => setInputTab("sample")}
-                    >
-                      <ListChecks size={15} />
-                      Sample Text
-                    </button>
-                  </div>
-
-                  {text && (
-                    <button
-                      type="button"
-                      className="vt-btn-ghost"
-                      aria-label="Clear text"
-                      onClick={() => { setText(""); setUploadedName(null); setResult(null); }}
-                      style={{ padding: "5px 10px" }}
-                    >
-                      <Trash2 size={13} />
-                    </button>
-                  )}
+              <div className="tx-tab-bar">
+                <div className="tx-tab-group">
+                  <button
+                    type="button"
+                    className={`tx-tab-btn ${inputTab === "paste" ? "active" : ""}`}
+                    onClick={() => setInputTab("paste")}
+                  >
+                    <PenLine size={14} />
+                    Paste Text
+                  </button>
+                  <button
+                    type="button"
+                    className={`tx-tab-btn ${inputTab === "upload" ? "active" : ""}`}
+                    onClick={() => setInputTab("upload")}
+                  >
+                    <UploadCloud size={14} />
+                    Upload Document
+                  </button>
+                  <button
+                    type="button"
+                    className={`tx-tab-btn ${inputTab === "sample" ? "active" : ""}`}
+                    onClick={() => setInputTab("sample")}
+                  >
+                    <ListChecks size={14} />
+                    Sample Text
+                  </button>
                 </div>
 
-                {inputTab === "paste" && (
-                  <>
-                    {uploadedName && (
-                      <div style={{ fontSize: "12px", color: "var(--accent-orange-hover)", fontWeight: 600, display: "flex", alignItems: "center", gap: "6px" }}>
-                        <FileText size={13} /> Loaded: {uploadedName}
-                      </div>
-                    )}
-                    <textarea
-                      value={text}
-                      onChange={(e) => setText(e.target.value)}
-                      placeholder="Paste your text here or write something to analyze (up to 20,000+ words)..."
-                      rows={10}
-                      style={{
-                        width: "100%",
-                        border: "1px solid var(--border-subtle)",
-                        background: "#ffffff",
-                        borderRadius: "12px",
-                        padding: "14px",
-                        fontSize: "14px",
-                        lineHeight: 1.65,
-                        resize: "vertical",
-                        fontFamily: "inherit",
-                        color: "var(--ink-primary)",
-                        outline: "none",
-                      }}
-                    />
-                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: "12px", color: "var(--ink-muted)" }}>
-                      <span>
-                        {wordCount.toLocaleString()} words · {text.length.toLocaleString()} characters
-                      </span>
-                      <span style={{ color: wordCount > 0 && wordCount < 40 ? "#d97706" : "var(--ink-muted)" }}>
-                        {wordCount > 0 && wordCount < 40 ? `Need ${40 - wordCount} more words` : "Min 40 words · Max 150,000 chars"}
-                      </span>
-                    </div>
-                  </>
-                )}
-
-                {inputTab === "upload" && (
-                  <label
-                    style={{
-                      border: "2px dashed #d1d5db",
-                      borderRadius: "14px",
-                      padding: "54px 20px",
-                      textAlign: "center",
-                      cursor: "pointer",
-                      background: "#faf9f7",
-                      display: "flex",
-                      flexDirection: "column",
-                      alignItems: "center",
-                      gap: "10px",
+                {text && (
+                  <button
+                    type="button"
+                    className="tx-btn-secondary"
+                    aria-label="Clear text"
+                    onClick={() => {
+                      setText("");
+                      setUploadedName(null);
+                      setResult(null);
+                      setError(null);
                     }}
                   >
-                    <FileUp size={28} color="var(--accent-orange)" />
-                    <div style={{ fontSize: "14.5px", fontWeight: 700 }}>
-                      Drop a Word (.docx), PDF, or Text file here
-                    </div>
-                    <div style={{ fontSize: "12.5px", color: "var(--ink-muted)" }}>
-                      or click to browse from your computer (up to 5 MB)
-                    </div>
-                    <input
-                      type="file"
-                      accept=".txt,.md,.pdf,.docx,.doc"
-                      hidden
-                      onChange={(e) => {
-                        const f = e.target.files?.[0];
-                        if (f) void handleFile(f);
-                        e.target.value = "";
-                      }}
-                    />
-                  </label>
-                )}
-
-                {inputTab === "sample" && (
-                  <div style={{ display: "flex", flexDirection: "column", gap: "12px", padding: "12px 0" }}>
-                    <button
-                      type="button"
-                      className="vt-btn-ghost"
-                      style={{ justifyContent: "space-between", padding: "14px 16px" }}
-                      onClick={() => { setUploadedName(null); setText(SAMPLE_HUMAN); setInputTab("paste"); }}
-                    >
-                      <span>Load Human-Written Narrative Sample</span>
-                      <ArrowRight size={15} />
-                    </button>
-                    <button
-                      type="button"
-                      className="vt-btn-ghost"
-                      style={{ justifyContent: "space-between", padding: "14px 16px" }}
-                      onClick={() => { setUploadedName(null); setText(SAMPLE_AI); setInputTab("paste"); }}
-                    >
-                      <span>Load Machine-Generated Essay Sample</span>
-                      <ArrowRight size={15} />
-                    </button>
-                  </div>
-                )}
-
-                <button
-                  type="button"
-                  className="tx-btn-orange"
-                  disabled={loading || !text.trim()}
-                  onClick={() => void runAnalysis(text)}
-                >
-                  <Search size={16} />
-                  {loading ? "Analyzing Text…" : "Analyze Text"}
-                  <ArrowRight size={16} />
-                </button>
-              </section>
-
-              {/* Right Card: Detection Result / Animation */}
-              <div>
-                {loading ? (
-                  <AnalyzingOverlay />
-                ) : result ? (
-                  <ProbabilityGauge data={result} />
-                ) : (
-                  <div className="vt-card" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", height: "100%" }}>
-                    <div style={{ fontSize: "16px", fontWeight: 700 }}>Detection Result</div>
-                    <div style={{ display: "flex", alignItems: "center", gap: "20px", padding: "18px 0" }}>
-                      <div
-                        style={{
-                          width: "104px",
-                          height: "104px",
-                          borderRadius: "50%",
-                          border: "10px solid #ffedd5",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          fontSize: "20px",
-                          fontWeight: 800,
-                          color: "var(--ink-muted)",
-                          flexShrink: 0,
-                        }}
-                      >
-                        —%
-                      </div>
-                      <div>
-                        <div style={{ fontSize: "18px", fontWeight: 700 }}>Ready to Analyze</div>
-                        <p style={{ margin: "6px 0 0", fontSize: "13px", color: "var(--ink-muted)", lineHeight: 1.5 }}>
-                          Paste text or upload a .docx / .pdf file on the left to inspect calibrated probabilities and sentence highlights.
-                        </p>
-                      </div>
-                    </div>
-                    <div style={{ fontSize: "12px", color: "var(--ink-muted)", borderTop: "1px solid var(--border-subtle)", paddingTop: "12px" }}>
-                      Passages under 40 words are marked uncertain rather than guessed.
-                    </div>
-                  </div>
+                    <Trash2 size={13} />
+                    Clear
+                  </button>
                 )}
               </div>
+
+              {inputTab === "paste" && (
+                <>
+                  {uploadedName && (
+                    <div style={{ fontSize: "12px", color: "var(--tx-orange)", fontWeight: 500, display: "flex", alignItems: "center", gap: "6px" }}>
+                      <FileText size={13} /> Loaded file: {uploadedName}
+                    </div>
+                  )}
+                  <textarea
+                    className="tx-textarea"
+                    value={text}
+                    onChange={(e) => setText(e.target.value)}
+                    placeholder="Paste English prose here (minimum 40 words, up to 150,000 characters), or drop a .docx, .pdf, or .txt file..."
+                  />
+                  <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: "8px", fontSize: "12px", color: "var(--tx-ink-secondary)" }}>
+                    <span>
+                      {wordCount.toLocaleString()} words · {text.length.toLocaleString()} / 150,000 characters
+                    </span>
+                    <span style={{ color: wordCount > 0 && wordCount < 40 ? "var(--tx-warning)" : "var(--tx-ink-muted)" }}>
+                      {wordCount > 0 && wordCount < 40
+                        ? `Add ${40 - wordCount} more words (min 40)`
+                        : "Supports .docx, .pdf, .txt, .md"}
+                    </span>
+                  </div>
+                </>
+              )}
+
+              {inputTab === "upload" && (
+                <label
+                  style={{
+                    border: "1.5px dashed var(--tx-border)",
+                    borderRadius: "var(--tx-radius-control)",
+                    padding: "56px 20px",
+                    textAlign: "center",
+                    cursor: "pointer",
+                    background: "var(--tx-bg)",
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    gap: "8px",
+                  }}
+                >
+                  <FileUp size={24} color="var(--tx-orange)" />
+                  <div style={{ fontSize: "14px", fontWeight: 600 }}>
+                    Drag and drop a document, or click to browse
+                  </div>
+                  <div style={{ fontSize: "12.5px", color: "var(--tx-ink-secondary)" }}>
+                    Accepted formats: .docx, .pdf, .txt, .md (max 5 MB / 150,000 characters)
+                  </div>
+                  <input
+                    type="file"
+                    accept=".txt,.md,.pdf,.docx,.doc"
+                    hidden
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) void handleFile(f);
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
+              )}
+
+              {inputTab === "sample" && (
+                <div style={{ display: "flex", flexDirection: "column", gap: "10px", padding: "12px 0" }}>
+                  <button
+                    type="button"
+                    className="tx-btn-secondary"
+                    style={{ height: "44px", justifyContent: "space-between" }}
+                    onClick={() => {
+                      setUploadedName(null);
+                      setText(SAMPLE_HUMAN);
+                      setInputTab("paste");
+                    }}
+                  >
+                    <span>Human-Written Narrative Example</span>
+                    <ArrowRight size={14} />
+                  </button>
+                  <button
+                    type="button"
+                    className="tx-btn-secondary"
+                    style={{ height: "44px", justifyContent: "space-between" }}
+                    onClick={() => {
+                      setUploadedName(null);
+                      setText(SAMPLE_AI);
+                      setInputTab("paste");
+                    }}
+                  >
+                    <span>Synthetic Essay Example</span>
+                    <ArrowRight size={14} />
+                  </button>
+                </div>
+              )}
+
+              <button
+                type="button"
+                className="tx-btn-primary"
+                disabled={loading || !text.trim()}
+                onClick={() => void runAnalysis(text)}
+              >
+                {loading ? "Analyzing Text…" : "Analyze Text"}
+                <ArrowRight size={15} />
+              </button>
+            </section>
+
+            {/* Right: Detection Result */}
+            <div>
+              {loading ? (
+                <AnalyzingOverlay />
+              ) : result ? (
+                <ProbabilityGauge data={result} />
+              ) : (
+                <div
+                  className="tx-card"
+                  style={{
+                    height: "100%",
+                    display: "flex",
+                    flexDirection: "column",
+                    justifyContent: "space-between",
+                    gap: "16px",
+                  }}
+                >
+                  <div style={{ fontSize: "15px", fontWeight: 600 }}>Detection Result</div>
+                  <div style={{ display: "flex", alignItems: "center", gap: "18px", padding: "12px 0" }}>
+                    <div
+                      style={{
+                        width: "102px",
+                        height: "102px",
+                        borderRadius: "50%",
+                        border: "9px solid var(--tx-surface-muted)",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        fontSize: "19px",
+                        fontWeight: 700,
+                        color: "var(--tx-ink-muted)",
+                        flexShrink: 0,
+                      }}
+                    >
+                      —
+                    </div>
+                    <div>
+                      <div style={{ fontSize: "16px", fontWeight: 600 }}>No document analyzed</div>
+                      <p style={{ margin: "6px 0 0", fontSize: "13px", color: "var(--tx-ink-secondary)", lineHeight: 1.5 }}>
+                        Submit at least 40 words or upload a document to view calibrated probabilities and sentence-level insights.
+                      </p>
+                    </div>
+                  </div>
+                  <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)", borderTop: "1px solid var(--tx-border)", paddingTop: "12px" }}>
+                    Results represent calibrated classifier probabilities, not proof of authorship.
+                  </div>
+                </div>
+              )}
             </div>
-
-            {!loading && result && <HighlightedDocument sentences={result.sentences} />}
           </div>
-        )}
 
-        {navTab === "breakdown" && (
-          result ? (
+          {!loading && result && <HighlightedDocument sentences={result.sentences} />}
+        </main>
+      )}
+
+      {navTab === "breakdown" && (
+        <main style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+          <div>
+            <h1 style={{ margin: 0, fontSize: "24px", fontWeight: 700, letterSpacing: "-0.02em" }}>
+              Signal Breakdown
+            </h1>
+            <p style={{ margin: "4px 0 0", fontSize: "14px", color: "var(--tx-ink-secondary)" }}>
+              Detailed breakdown of measured linguistic and structural signals for the current document.
+            </p>
+          </div>
+          {result ? (
             <AgentComparisonCard data={result} />
           ) : (
-            <section className="vt-card">
-              <p style={{ margin: 0, fontSize: "13.5px", color: "var(--ink-muted)" }}>
-                Run an analysis in the Analyzer tab to inspect the signal breakdown.
+            <section className="tx-card">
+              <p style={{ margin: 0, color: "var(--tx-ink-secondary)" }}>
+                Run an analysis in the Analyzer tab to inspect per-signal measurements.
               </p>
             </section>
-          )
-        )}
+          )}
+        </main>
+      )}
 
-        {navTab === "benchmarks" && <MetricsDashboard />}
-
-        {navTab === "about" && (
-          <section className="vt-card vt-animate-in" style={{ maxWidth: "760px" }}>
-            <h2 style={{ margin: "0 0 10px", fontSize: "18px" }}>About Textora</h2>
-            <p style={{ fontSize: "14px", color: "var(--ink-secondary)", lineHeight: 1.65 }}>
-              Textora combines two independent, calibrated machine-learning detectors — one focused on writing rhythm and structural diversity, and one focused on lexical and subword phrasing — coordinated deterministically to estimate the origin of English prose.
+      {navTab === "benchmarks" && (
+        <main style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+          <div>
+            <h1 style={{ margin: 0, fontSize: "24px", fontWeight: 700, letterSpacing: "-0.02em" }}>
+              Model Benchmarks
+            </h1>
+            <p style={{ margin: "4px 0 0", fontSize: "14px", color: "var(--tx-ink-secondary)" }}>
+              In-domain and cross-dataset evaluation metrics measured on locked, leakage-free test partitions.
             </p>
-            <p style={{ fontSize: "13.5px", color: "var(--ink-muted)", lineHeight: 1.6 }}>
-              No submitted text is persisted or sent to third-party services. All probabilities represent calibrated classifier estimates on evaluation benchmarks and should be used as decision support rather than standalone proof of authorship.
+          </div>
+          <MetricsDashboard />
+        </main>
+      )}
+
+      {navTab === "about" && (
+        <main>
+          <section className="tx-card" style={{ maxWidth: "760px", display: "flex", flexDirection: "column", gap: "12px" }}>
+            <h1 style={{ margin: 0, fontSize: "22px", fontWeight: 700 }}>About Textora</h1>
+            <p style={{ margin: 0, fontSize: "14px", color: "var(--tx-ink-secondary)", lineHeight: 1.65 }}>
+              Textora coordinates two independently trained classical machine-learning detectors — one analyzing stylometric rhythm and structural diversity, and one analyzing word and character n-gram distributions — through a deterministic decision engine.
+            </p>
+            <p style={{ margin: 0, fontSize: "14px", color: "var(--tx-ink-secondary)", lineHeight: 1.65 }}>
+              <strong>Privacy & Limitations:</strong> Submitted text is processed locally and never sent to external LLM APIs. Passages under 40 words, non-English prose, and strong detector disagreements are explicitly marked uncertain rather than guessed.
             </p>
           </section>
-        )}
-      </div>
+        </main>
+      )}
     </div>
   );
 }
