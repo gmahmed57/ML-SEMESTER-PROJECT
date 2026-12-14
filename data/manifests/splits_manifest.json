@@ -1,0 +1,59 @@
+{
+  "built_at_utc": "2026-12-14T18:38:50.612681+00:00",
+  "seed": 42,
+  "cross_dataset_hash_overlap_removed": 0,
+  "dataset1_daigt_v2": {
+    "train": {
+      "rows": 26918,
+      "human_0": 16420,
+      "ai_1": 10498
+    },
+    "val": {
+      "rows": 4486,
+      "human_0": 2736,
+      "ai_1": 1750
+    },
+    "cal": {
+      "rows": 4486,
+      "human_0": 2737,
+      "ai_1": 1749
+    },
+    "fuse": {
+      "rows": 4486,
+      "human_0": 2737,
+      "ai_1": 1749
+    },
+    "test": {
+      "rows": 4486,
+      "human_0": 2737,
+      "ai_1": 1749
+    }
+  },
+  "dataset2_hc3_all": {
+    "train": {
+      "rows": 39004,
+      "human_0": 23421,
+      "ai_1": 15583
+    },
+    "val": {
+      "rows": 6501,
+      "human_0": 3904,
+      "ai_1": 2597
+    },
+    "cal": {
+      "rows": 6500,
+      "human_0": 3903,
+      "ai_1": 2597
+    },
+    "fuse": {
+      "rows": 6501,
+      "human_0": 3903,
+      "ai_1": 2598
+    },
+    "test": {
+      "rows": 6500,
+      "human_0": 3903,
+      "ai_1": 2597
+    }
+  }
+}

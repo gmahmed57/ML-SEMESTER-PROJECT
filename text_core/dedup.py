@@ -20,7 +20,7 @@ def _shingles(text: str, k: int = 5) -> set[str]:
 def deduplicate_and_cluster(
     texts: list[str],
     jaccard_threshold: float = 0.85,
-    num_perm: int = 64,
+    num_perm: int = 32,
 ) -> tuple[list[int], list[str], list[str]]:
     """
     Remove exact normalized duplicates and cluster near-duplicates via MinHash LSH.
@@ -58,8 +58,9 @@ def deduplicate_and_cluster(
         parent[pos] = pos
 
         mh = MinHash(num_perm=num_perm)
-        for sh in _shingles(norm):
-            mh.update(sh.encode("utf-8"))
+        sh_bytes = [sh.encode("utf-8") for sh in _shingles(norm)]
+        if sh_bytes:
+            mh.update_batch(sh_bytes)
         minhashes.append(mh)
 
         matches = lsh.query(mh)

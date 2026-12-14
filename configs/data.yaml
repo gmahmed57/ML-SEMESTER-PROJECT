@@ -13,11 +13,9 @@ split_targets:
 datasets:
   dataset1:
     name: daigt_v2
-    kaggle_ref: thedrcat/daigt-v2-train-dataset
-    raw_dir: data/raw/dataset1
-    max_rows: 45000
+    source: https://www.kaggle.com/datasets/thedrcat/daigt-v2-train-dataset
+    raw_path: data/raw/dataset1/daigt-v2-train-dataset.zip
   dataset2:
-    name: ai_vs_human_50k
-    kaggle_ref: datascikhan/ai-vs-human-text-classification-benchmark-50k
-    raw_dir: data/raw/dataset2
-    max_rows: 50000
+    name: hc3_all
+    source: https://huggingface.co/datasets/Hello-SimpleAI/HC3
+    raw_path: data/raw/dataset2/hc3_all.jsonl
