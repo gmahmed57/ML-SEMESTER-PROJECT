@@ -14,14 +14,19 @@ def test_api_health_models_analyze_and_history(tmp_path: Path) -> None:
     app.state.detector = DetectorService(history_db=tmp_path / "hist.sqlite3")
     client = TestClient(app)
 
+    models_present = (
+        Path("agents/agent1_stylometric/model.joblib").exists()
+        and Path("agents/agent2_ngram/model.joblib").exists()
+    )
+
     h = client.get("/api/health")
     assert h.status_code == 200
-    assert h.json()["ready"] is True
+    assert h.json()["ready"] is models_present
 
     m = client.get("/api/models/status")
     assert m.status_code == 200
-    assert m.json()["agent1"]["loaded"] is True
-    assert m.json()["agent2"]["loaded"] is True
+    assert m.json()["agent1"]["loaded"] is models_present
+    assert m.json()["agent2"]["loaded"] is models_present
 
     # Short text -> uncertain / too_short, null percentages
     short = client.post("/api/analyze", json={"text": "Too short."})
@@ -30,7 +35,7 @@ def test_api_health_models_analyze_and_history(tmp_path: Path) -> None:
     assert short.json()["uncertain_reason"] == "too_short"
     assert short.json()["percent_ai"] is None
 
-    # Full English prose -> scored with sentence highlights & saved to history
+    # Full English prose -> scored when models present, or graceful agent_unavailable in CI
     prose = (
         "In contemporary society, artificial intelligence plays an increasingly pivotal role "
         "in transforming communication, education, and economic productivity. Furthermore, it is "
@@ -44,8 +49,12 @@ def test_api_health_models_analyze_and_history(tmp_path: Path) -> None:
     )
     assert res.status_code == 200
     body = res.json()
-    assert len(body["sentences"]) == 2
     assert "not proof of authorship" in body["disclaimer"]
+    if models_present:
+        assert len(body["sentences"]) == 2
+    else:
+        assert body["verdict"] == "uncertain"
+        assert body["uncertain_reason"] == "agent_unavailable"
 
     hist = client.get("/api/history").json()
     assert len(hist) == 1
