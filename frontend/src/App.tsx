@@ -220,7 +220,15 @@ export function App(): React.JSX.Element {
                   <textarea
                     className="tx-textarea"
                     value={text}
-                    onChange={(e) => setText(e.target.value)}
+                    onChange={(e) => {
+                      const next = e.target.value;
+                      setText(next);
+                      if (!next.trim()) {
+                        setUploadedName(null);
+                        setResult(null);
+                        setError(null);
+                      }
+                    }}
                     placeholder="Paste English prose here (minimum 40 words, up to 150,000 characters), or drop a .docx, .pdf, or .txt file..."
                   />
                   <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: "8px", fontSize: "12px", color: "var(--tx-ink-secondary)" }}>
