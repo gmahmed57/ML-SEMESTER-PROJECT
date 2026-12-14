@@ -15,19 +15,17 @@ export async function analyzeText(
   return (await resp.json()) as AnalyzeResponse;
 }
 
-export async function analyzeFile(
-  file: File,
-  saveToHistory: boolean
-): Promise<AnalyzeResponse> {
+export async function extractTextFromFile(
+  file: File
+): Promise<{ filename: string; text: string }> {
   const form = new FormData();
   form.append("file", file);
-  form.append("include_sentences", "true");
-  form.append("save_to_history", String(saveToHistory));
-  const resp = await fetch("/api/analyze/file", { method: "POST", body: form });
+  const resp = await fetch("/api/extract-text", { method: "POST", body: form });
   if (!resp.ok) {
-    throw new Error(`File analysis failed (HTTP ${resp.status})`);
+    const err = await resp.json().catch(() => ({}));
+    throw new Error((err as { detail?: string }).detail || `Upload failed (HTTP ${resp.status})`);
   }
-  return (await resp.json()) as AnalyzeResponse;
+  return (await resp.json()) as { filename: string; text: string };
 }
 
 export async function fetchModelsStatus(): Promise<Record<string, unknown>> {

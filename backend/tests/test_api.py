@@ -51,3 +51,29 @@ def test_api_health_models_analyze_and_history(tmp_path: Path) -> None:
     assert len(hist) == 1
     assert client.delete("/api/history").json()["deleted"] == 1
     assert client.get("/api/history").json() == []
+
+
+def test_extract_docx_endpoint() -> None:
+    import io
+
+    from docx import Document
+
+    doc = Document()
+    doc.add_paragraph("First paragraph from Word document.")
+    buf = io.BytesIO()
+    doc.save(buf)
+    buf.seek(0)
+
+    client = TestClient(app)
+    resp = client.post(
+        "/api/extract-text",
+        files={
+            "file": (
+                "sample.docx",
+                buf.read(),
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            )
+        },
+    )
+    assert resp.status_code == 200
+    assert "First paragraph from Word document." in resp.json()["text"]

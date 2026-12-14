@@ -7,6 +7,7 @@ import logging
 from contextlib import asynccontextmanager
 from typing import Annotated
 
+from docx import Document
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pypdf import PdfReader
@@ -84,6 +85,40 @@ def analyze(payload: AnalyzeTextRequest, request: Request) -> AnalyzeResponse:
     return res
 
 
+def _extract_uploaded_text(filename: str, raw_bytes: bytes) -> str:
+    fname = filename.lower()
+    if fname.endswith(".pdf"):
+        reader = PdfReader(io.BytesIO(raw_bytes))
+        return "\n".join(page.extract_text() or "" for page in reader.pages)
+    if fname.endswith(".docx"):
+        doc = Document(io.BytesIO(raw_bytes))
+        return "\n".join(p.text for p in doc.paragraphs if p.text.strip())
+    if fname.endswith(".doc"):
+        # Best-effort plain-text fallback for legacy binary .doc files
+        text = raw_bytes.decode("utf-8", errors="ignore")
+        if sum(ch.isprintable() for ch in text[:500]) < 200:
+            raise HTTPException(
+                status_code=422,
+                detail=(
+                    "Legacy binary .doc format is not supported; "
+                    "please save as .docx, .pdf, or .txt."
+                ),
+            )
+        return text
+    return raw_bytes.decode("utf-8", errors="replace")
+
+
+@app.post("/api/extract-text")
+async def extract_text_endpoint(file: Annotated[UploadFile, File(...)]) -> dict[str, str]:
+    raw_bytes = await file.read()
+    if len(raw_bytes) > 5 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="File exceeds 5 MB limit.")
+    extracted = _extract_uploaded_text(file.filename or "", raw_bytes)[:30000].strip()
+    if not extracted:
+        raise HTTPException(status_code=422, detail="No readable text found in uploaded file.")
+    return {"filename": file.filename or "document", "text": extracted}
+
+
 @app.post("/api/analyze/file", response_model=AnalyzeResponse)
 async def analyze_file(
     request: Request,
@@ -95,14 +130,7 @@ async def analyze_file(
     if len(raw_bytes) > 5 * 1024 * 1024:
         raise HTTPException(status_code=413, detail="File exceeds 5 MB limit.")
 
-    fname = (file.filename or "").lower()
-    if fname.endswith(".pdf"):
-        reader = PdfReader(io.BytesIO(raw_bytes))
-        extracted = "\n".join(page.extract_text() or "" for page in reader.pages)
-    else:
-        extracted = raw_bytes.decode("utf-8", errors="replace")
-
-    extracted = extracted[:30000].strip()
+    extracted = _extract_uploaded_text(file.filename or "", raw_bytes)[:30000].strip()
     if not extracted:
         raise HTTPException(status_code=422, detail="No readable text found in uploaded file.")
 

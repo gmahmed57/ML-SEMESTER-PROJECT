@@ -7,7 +7,7 @@ const EDITORIAL_QUOTES = [
   },
   {
     quote: "The true test of writing is not uniformity, but the unmistakable rhythm of a thinking mind.",
-    author: "Textora Editorial Note",
+    author: "Editorial Note",
   },
   {
     quote: "Clarity is the counterbalance of profound thoughts.",
@@ -16,10 +16,10 @@ const EDITORIAL_QUOTES = [
 ];
 
 const STEPS = [
-  "Normalizing prose & segmenting sentences",
-  "Extracting 20 stylometric rhythm features",
-  "Evaluating 60,000 word & character n-grams",
-  "Computing LangGraph consensus & calibration",
+  "Segmenting passage & checking readability",
+  "Measuring sentence cadence & structural rhythm",
+  "Evaluating lexical & phrasing patterns",
+  "Calibrating final origin estimate",
 ];
 
 export function AnalyzingOverlay(): React.JSX.Element {
@@ -29,7 +29,7 @@ export function AnalyzingOverlay(): React.JSX.Element {
   useEffect(() => {
     const id = setInterval(() => {
       setStepIdx((prev) => (prev + 1) % STEPS.length);
-    }, 260);
+    }, 280);
     return () => clearInterval(id);
   }, []);
 
@@ -44,29 +44,22 @@ export function AnalyzingOverlay(): React.JSX.Element {
         alignItems: "center",
         justifyContent: "center",
         textAlign: "center",
-        minHeight: "300px",
+        minHeight: "340px",
         gap: "18px",
       }}
     >
-      <div style={{ position: "relative", width: "74px", height: "74px" }}>
-        <svg width="74" height="74" viewBox="0 0 74 74" className="vt-ring-spin">
+      <div style={{ position: "relative", width: "78px", height: "78px" }}>
+        <svg width="78" height="78" viewBox="0 0 78 78" className="vt-ring-spin">
+          <circle cx="39" cy="39" r="32" fill="none" stroke="#efece6" strokeWidth="5" />
           <circle
-            cx="37"
-            cy="37"
-            r="31"
-            fill="none"
-            stroke="#efece6"
-            strokeWidth="5"
-          />
-          <circle
-            cx="37"
-            cy="37"
-            r="31"
+            cx="39"
+            cy="39"
+            r="32"
             fill="none"
             stroke="#f97316"
             strokeWidth="5"
             strokeLinecap="round"
-            strokeDasharray="65 130"
+            strokeDasharray="68 135"
           />
         </svg>
         <div
@@ -77,33 +70,54 @@ export function AnalyzingOverlay(): React.JSX.Element {
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            fontWeight: 800,
-            fontSize: "15px",
-            color: "var(--ink-primary)",
           }}
         >
-          T
+          <img
+            src="/logo.png"
+            alt="Textora"
+            width={30}
+            height={30}
+            style={{ borderRadius: "8px", objectFit: "cover" }}
+          />
         </div>
       </div>
 
-      <div>
+      <div style={{ width: "100%", maxWidth: "280px" }}>
         <div style={{ fontSize: "14px", fontWeight: 700, color: "var(--ink-primary)" }}>
-          Analyzing Passage...
+          Analyzing Document…
         </div>
-        <div style={{ fontSize: "12.5px", color: "var(--accent-orange)", marginTop: "4px", fontWeight: 600 }}>
+        <div style={{ fontSize: "12px", color: "var(--accent-orange)", marginTop: "4px", fontWeight: 600 }}>
           {STEPS[stepIdx]}
+        </div>
+        <div
+          style={{
+            marginTop: "10px",
+            height: "4px",
+            borderRadius: "999px",
+            background: "var(--bg-subtle)",
+            overflow: "hidden",
+          }}
+        >
+          <div
+            className="vt-progress-fill"
+            style={{
+              height: "100%",
+              background: "var(--accent-orange)",
+              borderRadius: "999px",
+            }}
+          />
         </div>
       </div>
 
       <blockquote
         className="vt-serif"
         style={{
-          margin: "8px 0 0",
-          maxWidth: "340px",
+          margin: "4px 0 0",
+          maxWidth: "330px",
           fontSize: "14.5px",
           fontStyle: "italic",
           color: "var(--ink-secondary)",
-          lineHeight: 1.5,
+          lineHeight: 1.55,
         }}
       >
         “{q.quote}”
