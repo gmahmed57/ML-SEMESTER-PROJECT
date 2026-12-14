@@ -1,0 +1,60 @@
+{
+  "agent_name": "agent2_ngram",
+  "selected_algorithm": "linear_svc_calibrated",
+  "feature_set_version": "v1",
+  "preprocessing_version": "v1",
+  "vocab_size": 60000,
+  "selection_rule_sha256": "1fdc8ebd04bfad4a7297dfb053da8944b4afc515d3a87244e0d90168be49550f",
+  "model_sha256": "d59d7aa9492f7cffb94d790c7d0ff32d407a32c8b2cd9ec35fa008650eebc451",
+  "fit_guard": {
+    "train_sha256": "66ae1c4b4c99022ecab3822315092ecc7f9bf873512aac882eccfdaaae08cda5",
+    "cal_sha256": "f83e45a0465f1a0a8da0ab33cb8b2433035b30777f73da68f27910479a518b45"
+  },
+  "cal_metrics": {
+    "n_samples": 6500,
+    "pr_auc": 0.999726,
+    "roc_auc": 0.999812,
+    "brier_score": 0.003349,
+    "ece": 0.002352,
+    "f1": 0.994426,
+    "precision": 0.992709,
+    "recall": 0.996149,
+    "human_fpr": 0.004868,
+    "tn": 3884,
+    "fp": 19,
+    "fn": 10,
+    "tp": 2587,
+    "threshold": 0.5
+  },
+  "test_metrics": {
+    "n_samples": 6500,
+    "pr_auc": 0.999266,
+    "roc_auc": 0.999541,
+    "brier_score": 0.004361,
+    "ece": 0.001729,
+    "f1": 0.993849,
+    "precision": 0.992322,
+    "recall": 0.995379,
+    "human_fpr": 0.005124,
+    "tn": 3883,
+    "fp": 20,
+    "fn": 12,
+    "tp": 2585,
+    "threshold": 0.5
+  },
+  "environment": {
+    "captured_at_utc": "2026-12-14T19:01:49.942574+00:00",
+    "python_version": "3.14.0",
+    "platform": "Windows-11-10.0.22631-SP0",
+    "git_sha": "ad73537",
+    "packages": {
+      "scikit-learn": "1.10.0",
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "scipy": "1.18.1",
+      "langgraph": "1.3.3",
+      "pysbd": "0.3.4",
+      "fastapi": "0.168.1"
+    }
+  }
+}

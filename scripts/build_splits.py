@@ -23,7 +23,9 @@ def _prepare_one(name: str, df: pd.DataFrame) -> pd.DataFrame:
     df["text_norm"] = df["text"].map(normalize_text)
     df["word_count"] = df["text_norm"].map(count_words)
     before = len(df)
-    df = df[(df["word_count"] >= MIN_WORDS) & (df["word_count"] <= MAX_WORDS)].reset_index(drop=True)
+    df = df[(df["word_count"] >= MIN_WORDS) & (df["word_count"] <= MAX_WORDS)].reset_index(
+        drop=True
+    )
     print(f"[{name}] Length filter ({MIN_WORDS}..{MAX_WORDS} words): {before} -> {len(df)}")
 
     kept_idx, hashes, clusters = deduplicate_and_cluster(
@@ -57,7 +59,16 @@ def main() -> None:
 
     out_dir = Path("data/processed")
     out_dir.mkdir(parents=True, exist_ok=True)
-    cols = ["doc_id", "doc_sha256", "text_norm", "word_count", "label", "source", "group_id", "partition"]
+    cols = [
+        "doc_id",
+        "doc_sha256",
+        "text_norm",
+        "word_count",
+        "label",
+        "source",
+        "group_id",
+        "partition",
+    ]
     d1_split[cols].to_parquet(out_dir / "dataset1_splits.parquet", index=False)
     d2_split[cols].to_parquet(out_dir / "dataset2_splits.parquet", index=False)
 

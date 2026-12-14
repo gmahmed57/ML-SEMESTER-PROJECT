@@ -1,0 +1,85 @@
+{
+  "selection_rule_sha256": "1fdc8ebd04bfad4a7297dfb053da8944b4afc515d3a87244e0d90168be49550f",
+  "candidates": [
+    {
+      "algorithm": "complement_nb",
+      "fit_seconds": 0.356,
+      "val_metrics": {
+        "n_samples": 6501,
+        "pr_auc": 0.987139,
+        "roc_auc": 0.9919,
+        "brier_score": 0.036303,
+        "ece": 0.025236,
+        "f1": 0.944518,
+        "precision": 0.923162,
+        "recall": 0.966885,
+        "human_fpr": 0.053535,
+        "tn": 3695,
+        "fp": 209,
+        "fn": 86,
+        "tp": 2511,
+        "threshold": 0.5
+      }
+    },
+    {
+      "algorithm": "linear_svc_calibrated",
+      "fit_seconds": 8.366,
+      "val_metrics": {
+        "n_samples": 6501,
+        "pr_auc": 0.99928,
+        "roc_auc": 0.99954,
+        "brier_score": 0.006991,
+        "ece": 0.019231,
+        "f1": 0.991748,
+        "precision": 0.988523,
+        "recall": 0.994994,
+        "human_fpr": 0.007684,
+        "tn": 3874,
+        "fp": 30,
+        "fn": 13,
+        "tp": 2584,
+        "threshold": 0.5
+      }
+    },
+    {
+      "algorithm": "random_forest",
+      "fit_seconds": 34.456,
+      "val_metrics": {
+        "n_samples": 6501,
+        "pr_auc": 0.994956,
+        "roc_auc": 0.996841,
+        "brier_score": 0.034033,
+        "ece": 0.087909,
+        "f1": 0.959553,
+        "precision": 0.929913,
+        "recall": 0.991144,
+        "human_fpr": 0.049693,
+        "tn": 3710,
+        "fp": 194,
+        "fn": 23,
+        "tp": 2574,
+        "threshold": 0.5
+      }
+    },
+    {
+      "algorithm": "adaboost",
+      "fit_seconds": 563.893,
+      "val_metrics": {
+        "n_samples": 6501,
+        "pr_auc": 0.99246,
+        "roc_auc": 0.995181,
+        "brier_score": 0.11179,
+        "ece": 0.27795,
+        "f1": 0.951691,
+        "precision": 0.919569,
+        "recall": 0.986138,
+        "human_fpr": 0.057377,
+        "tn": 3680,
+        "fp": 224,
+        "fn": 36,
+        "tp": 2561,
+        "threshold": 0.5
+      }
+    }
+  ]
+}

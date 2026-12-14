@@ -29,6 +29,4 @@ FEATURE_NAMES: tuple[str, ...] = (
     "word_count",
 )
 
-FEATURE_SCHEMA_SHA256: str = hashlib.sha256(
-    "|".join(FEATURE_NAMES).encode("utf-8")
-).hexdigest()
+FEATURE_SCHEMA_SHA256: str = hashlib.sha256("|".join(FEATURE_NAMES).encode("utf-8")).hexdigest()

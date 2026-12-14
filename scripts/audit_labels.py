@@ -55,7 +55,8 @@ def _write_audit_md(name: str, df: pd.DataFrame, out_path: Path) -> None:
         "",
         f"- **Audited at (UTC):** {datetime.now(UTC).isoformat()}",
         "- **Verdict:** APPROVED (`0 = Human`, `1 = AI-Generated`)",
-        f"- **Raw rows:** {len(df)} (Human `0`: {(df['label']==0).sum()}, AI `1`: {(df['label']==1).sum()})",
+        f"- **Raw rows:** {len(df)} "
+        f"(Human `0`: {(df['label'] == 0).sum()}, AI `1`: {(df['label'] == 1).sum()})",
         "",
         "## Sampled Human Rows (`label = 0`, 5 of 30 shown)",
     ]

@@ -1,0 +1,142 @@
+{
+  "agent_name": "agent1_stylometric",
+  "selected_algorithm": "svm_rbf",
+  "feature_set_version": "v1",
+  "preprocessing_version": "v1",
+  "feature_schema_sha256": "910ce39af51b3fcbd39a02986528607c630a0724ecf29ee3d64e1d864f3e4b0b",
+  "selection_rule_sha256": "20b598d9aaf2564991eb85629b00e9b8d28f091738db51aebbe9d126c1543411",
+  "model_sha256": "a9d3a4bf9dfb59d6ee2c65ec414c6a078a72ede6782eebc4fe920f91b21677ae",
+  "fit_guard": {
+    "train_sha256": "50aab288e958d2112447b4849d36ea588c39051c541c8e4a2766a48971f4e681",
+    "cal_sha256": "1a8f17664b71bfb230499befdca82493f73709dff88e199940f5646ee5b0bb57"
+  },
+  "human_baseline": {
+    "sent_len_mean": {
+      "mean": 21.543091,
+      "std": 13.763516
+    },
+    "sent_len_std": {
+      "mean": 10.158056,
+      "std": 6.541335
+    },
+    "burstiness": {
+      "mean": -0.369265,
+      "std": 0.128576
+    },
+    "type_token_ratio": {
+      "mean": 0.443255,
+      "std": 0.083972
+    },
+    "root_ttr": {
+      "mean": 8.600958,
+      "std": 1.489859
+    },
+    "hapax_legomena_ratio": {
+      "mean": 0.274212,
+      "std": 0.081813
+    },
+    "avg_word_len": {
+      "mean": 4.42847,
+      "std": 0.314311
+    },
+    "comma_ratio": {
+      "mean": 3.236689,
+      "std": 2.001051
+    },
+    "semicolon_ratio": {
+      "mean": 0.04543,
+      "std": 0.148609
+    },
+    "colon_ratio": {
+      "mean": 0.042053,
+      "std": 0.159723
+    },
+    "exclamation_ratio": {
+      "mean": 0.0695,
+      "std": 0.295105
+    },
+    "question_ratio": {
+      "mean": 0.181008,
+      "std": 0.364314
+    },
+    "dash_ratio": {
+      "mean": 0.245205,
+      "std": 0.641209
+    },
+    "quote_ratio": {
+      "mean": 1.722984,
+      "std": 1.559271
+    },
+    "function_word_ratio": {
+      "mean": 0.511773,
+      "std": 0.046142
+    },
+    "uppercase_ratio": {
+      "mean": 0.016579,
+      "std": 0.014518
+    },
+    "digit_ratio": {
+      "mean": 0.001992,
+      "std": 0.00334
+    },
+    "flesch_reading_ease": {
+      "mean": 65.4963,
+      "std": 16.283949
+    },
+    "flesch_kincaid_grade": {
+      "mean": 9.475815,
+      "std": 5.432933
+    },
+    "word_count": {
+      "mean": 417.943787,
+      "std": 189.83197
+    }
+  },
+  "cal_metrics": {
+    "n_samples": 4486,
+    "pr_auc": 0.983494,
+    "roc_auc": 0.987834,
+    "brier_score": 0.037039,
+    "ece": 0.00662,
+    "f1": 0.93714,
+    "precision": 0.945317,
+    "recall": 0.929102,
+    "human_fpr": 0.034344,
+    "tn": 2643,
+    "fp": 94,
+    "fn": 124,
+    "tp": 1625,
+    "threshold": 0.5
+  },
+  "test_metrics": {
+    "n_samples": 4486,
+    "pr_auc": 0.982568,
+    "roc_auc": 0.98797,
+    "brier_score": 0.037823,
+    "ece": 0.00815,
+    "f1": 0.935539,
+    "precision": 0.933409,
+    "recall": 0.937679,
+    "human_fpr": 0.042748,
+    "tn": 2620,
+    "fp": 117,
+    "fn": 109,
+    "tp": 1640,
+    "threshold": 0.5
+  },
+  "environment": {
+    "captured_at_utc": "2026-12-14T18:49:32.302568+00:00",
+    "python_version": "3.14.0",
+    "platform": "Windows-11-10.0.22631-SP0",
+    "git_sha": "ad73537",
+    "packages": {
+      "scikit-learn": "1.10.0",
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "scipy": "1.18.1",
+      "langgraph": "1.3.3",
+      "pysbd": "0.3.4",
+      "fastapi": "0.168.1"
+    }
+  }
+}
