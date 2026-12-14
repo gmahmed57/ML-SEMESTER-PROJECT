@@ -1,27 +1,27 @@
 version: 1
-frozen: false
+frozen: true
 min_words: 40
 max_chars: 30000
 language_guard:
   enabled: true
-  min_function_word_ratio: null
+  min_function_word_ratio: 0.152
 fusion:
   method: logistic_stacker
-  intercept: null
-  weight_agent1: null
-  weight_agent2: null
-  prob_clip: 1.0e-4
+  intercept: -0.87034
+  weight_agent1: 0.544085
+  weight_agent2: 0.45145
+  prob_clip: 0.0001
 thresholds:
   target_human_fpr: 0.01
-  ai: null
-  human: null
+  ai: 0.9
+  human: 0.1
 disagreement:
-  partial_delta: null
-  strong_delta: null
+  partial_delta: 0.7909
+  strong_delta: 0.9836
 allow_single_agent: false
 sentence:
   window_min_words: 40
   window_max_words: 120
-  ai_leaning: null
-  human_leaning: null
+  ai_leaning: 0.9
+  human_leaning: 0.1
   max_explained_sentences: 40
