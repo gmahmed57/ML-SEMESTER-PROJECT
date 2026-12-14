@@ -82,33 +82,40 @@ export function ProbabilityGauge({ data }: { data: AnalyzeResponse }): React.JSX
       </div>
 
       <div
-        className="tx-grid-3"
         style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
           paddingTop: "16px",
           borderTop: "1px solid var(--tx-border)",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-          <FileText size={15} color="var(--tx-ink-secondary)" />
-          <div>
-            <div style={{ fontSize: "11.5px", color: "var(--tx-ink-secondary)" }}>Words</div>
-            <div style={{ fontSize: "14px", fontWeight: 700 }}>{data.n_words.toLocaleString()}</div>
+        <div style={{ display: "flex", flexDirection: "column", gap: "4px", paddingRight: "12px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "12px", fontWeight: 500, color: "var(--tx-ink-secondary)" }}>
+            <FileText size={13} />
+            <span>Words</span>
+          </div>
+          <div style={{ fontSize: "15px", fontWeight: 700, fontVariantNumeric: "tabular-nums", color: "var(--tx-ink)" }}>
+            {data.n_words.toLocaleString()}
           </div>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-          <Clock size={15} color="var(--tx-ink-secondary)" />
-          <div>
-            <div style={{ fontSize: "11.5px", color: "var(--tx-ink-secondary)" }}>Latency</div>
-            <div style={{ fontSize: "14px", fontWeight: 700 }}>{Math.round(data.total_latency_ms)} ms</div>
+
+        <div style={{ display: "flex", flexDirection: "column", gap: "4px", padding: "0 12px", borderLeft: "1px solid var(--tx-border)" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "12px", fontWeight: 500, color: "var(--tx-ink-secondary)" }}>
+            <Clock size={13} />
+            <span>Latency</span>
+          </div>
+          <div style={{ fontSize: "15px", fontWeight: 700, fontVariantNumeric: "tabular-nums", color: "var(--tx-ink)" }}>
+            {Math.round(data.total_latency_ms).toLocaleString()} ms
           </div>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-          <GitCompare size={15} color="var(--tx-ink-secondary)" />
-          <div>
-            <div style={{ fontSize: "11.5px", color: "var(--tx-ink-secondary)" }}>Consensus</div>
-            <div style={{ fontSize: "14px", fontWeight: 700, textTransform: "capitalize" }}>
-              {data.agreement_status}
-            </div>
+
+        <div style={{ display: "flex", flexDirection: "column", gap: "4px", paddingLeft: "12px", borderLeft: "1px solid var(--tx-border)" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "12px", fontWeight: 500, color: "var(--tx-ink-secondary)" }}>
+            <GitCompare size={13} />
+            <span>Consensus</span>
+          </div>
+          <div style={{ fontSize: "15px", fontWeight: 700, textTransform: "capitalize", color: "var(--tx-ink)" }}>
+            {data.agreement_status}
           </div>
         </div>
       </div>
