@@ -41,46 +41,81 @@ export function MetricsDashboard(): React.JSX.Element {
   const combined = matrix?.combined_test;
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
       {error && (
         <div className="tx-card" role="alert" style={{ borderColor: "var(--tx-error)" }}>
           {error}
         </div>
       )}
 
+      {/* Top KPI Row (Fusion-style) */}
+      {combined && (
+        <div className="tx-grid-3">
+          <section className="tx-card-accent tx-stagger-1">
+            <div style={{ fontSize: "12px", opacity: 0.9 }}>Combined ROC-AUC</div>
+            <div style={{ fontSize: "30px", fontWeight: 700, marginTop: "4px" }}>
+              {combined.langgraph_coordinator.roc_auc.toFixed(4)}
+            </div>
+            <div style={{ fontSize: "12px", opacity: 0.9, marginTop: "2px" }}>
+              Coordinated multi-agent score
+            </div>
+          </section>
+
+          <section className="tx-card tx-stagger-2">
+            <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>Human False-Positive Rate</div>
+            <div style={{ fontSize: "30px", fontWeight: 700, marginTop: "4px" }}>
+              {(combined.langgraph_coordinator.human_fpr * 100).toFixed(2)}%
+            </div>
+            <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "2px" }}>
+              Measured on locked human test prose
+            </div>
+          </section>
+
+          <section className="tx-card tx-stagger-3">
+            <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>Locked Test Corpus</div>
+            <div style={{ fontSize: "30px", fontWeight: 700, marginTop: "4px" }}>
+              {combined.n_samples.toLocaleString()}
+            </div>
+            <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "2px" }}>
+              Group-disjoint DAIGT V2 + HC3
+            </div>
+          </section>
+        </div>
+      )}
+
       {/* Dataset & Language Coverage */}
       <div className="tx-grid-2">
-        <section className="tx-card">
+        <section className="tx-card tx-stagger-1">
           <h3 style={{ margin: "0 0 6px", fontSize: "15px", fontWeight: 600 }}>Dataset Coverage</h3>
           <p style={{ margin: 0, fontSize: "13px", color: "var(--tx-ink-secondary)", lineHeight: 1.55 }}>
             Evaluated on locked, group-disjoint test partitions from <strong>DAIGT V2</strong> (student essays, n=4,486) and <strong>HC3</strong> (Q&A across finance, medicine, Reddit, Wikipedia, n=6,500), with zero prompt or hash overlap.
           </p>
         </section>
-        <section className="tx-card">
+        <section className="tx-card tx-stagger-2">
           <h3 style={{ margin: "0 0 6px", fontSize: "15px", fontWeight: 600 }}>Language & Scope Coverage</h3>
           <p style={{ margin: 0, fontSize: "13px", color: "var(--tx-ink-secondary)", lineHeight: 1.55 }}>
-            Supports <strong>English prose (≥ 40 words)</strong>. Non-English text, source code, tables, and passages under 40 words are routed to <code>Uncertain</code> rather than scored.
+            Supports <strong>English prose (≥ 40 words)</strong>. Non-English text, source code, tables, and passages under 40 words are routed to Uncertain rather than scored.
           </p>
         </section>
       </div>
 
-      {/* Visual Model Comparison Chart (Combined Test ROC-AUC) */}
+      {/* Visual Model Comparison Chart */}
       {combined && (
-        <section className="tx-card">
+        <section className="tx-card tx-stagger-2">
           <h3 style={{ margin: "0 0 4px", fontSize: "15px", fontWeight: 600 }}>
-            Model Comparison — Combined Cross-Dataset Test (n={combined.n_samples.toLocaleString()})
+            Model Comparison — Combined Cross-Dataset Test
           </h3>
           <p style={{ margin: "0 0 16px", fontSize: "12.5px", color: "var(--tx-ink-secondary)" }}>
-            Comparing individual agents against the coordinated multi-agent decision engine on ROC-AUC and Human False-Positive Rate.
+            Individual detectors vs. coordinated multi-agent decision engine on ROC-AUC and Human False-Positive Rate.
           </p>
-          <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
             {[
-              { label: `Agent 1 (${agent1Meta?.selected_algorithm ?? "svm_rbf"})`, roc: combined.agent1_stylometric.roc_auc, fpr: combined.agent1_stylometric.human_fpr },
-              { label: `Agent 2 (${agent2Meta?.selected_algorithm ?? "linear_svc_calibrated"})`, roc: combined.agent2_ngram.roc_auc, fpr: combined.agent2_ngram.human_fpr },
+              { label: `Stylometric Detector (${agent1Meta?.selected_algorithm ?? "svm_rbf"})`, roc: combined.agent1_stylometric.roc_auc, fpr: combined.agent1_stylometric.human_fpr },
+              { label: `Lexical N-Gram Detector (${agent2Meta?.selected_algorithm ?? "linear_svc_calibrated"})`, roc: combined.agent2_ngram.roc_auc, fpr: combined.agent2_ngram.human_fpr },
               { label: "Coordinated Multi-Agent System", roc: combined.langgraph_coordinator.roc_auc, fpr: combined.langgraph_coordinator.human_fpr, highlight: true },
             ].map((row) => (
-              <div key={row.label} style={{ display: "flex", flexDirection: "column", gap: "5px" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", fontSize: "13px" }}>
+              <div key={row.label} style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: "13px", flexWrap: "wrap", gap: "6px" }}>
                   <span style={{ fontWeight: row.highlight ? 700 : 500 }}>{row.label}</span>
                   <span style={{ color: "var(--tx-ink-secondary)" }}>
                     ROC-AUC <strong>{row.roc.toFixed(4)}</strong> · Human FPR {(row.fpr * 100).toFixed(2)}%
@@ -88,6 +123,7 @@ export function MetricsDashboard(): React.JSX.Element {
                 </div>
                 <div style={{ height: "8px", borderRadius: "999px", background: "var(--tx-surface-muted)", overflow: "hidden" }}>
                   <div
+                    className="tx-bar-fill"
                     style={{
                       width: `${(row.roc * 100).toFixed(1)}%`,
                       height: "100%",
@@ -103,12 +139,12 @@ export function MetricsDashboard(): React.JSX.Element {
       )}
 
       {/* Detailed Metrics Table */}
-      <section className="tx-card">
+      <section className="tx-card tx-stagger-3">
         <h3 style={{ margin: "0 0 4px", fontSize: "15px", fontWeight: 600 }}>
-          Locked Test-Set Evaluation Metrics
+          Locked Test-Set Evaluation Matrix
         </h3>
         <p style={{ margin: "0 0 14px", fontSize: "12.5px", color: "var(--tx-ink-secondary)" }}>
-          All figures are loaded directly from serialized evaluation reports (`reports/`).
+          All figures are loaded directly from serialized evaluation reports.
         </p>
 
         {!matrix ? (

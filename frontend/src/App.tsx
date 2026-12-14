@@ -77,21 +77,21 @@ export function App(): React.JSX.Element {
           <img
             src="/logo.png"
             alt="Textora"
-            width={32}
-            height={32}
-            style={{ borderRadius: "7px", objectFit: "cover" }}
+            width={34}
+            height={34}
+            style={{ borderRadius: "999px", objectFit: "cover" }}
           />
           <div>
-            <div style={{ fontSize: "16px", fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1.2 }}>
+            <div style={{ fontSize: "15.5px", fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1.2 }}>
               Textora
             </div>
-            <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>
+            <div style={{ fontSize: "11.5px", color: "var(--tx-ink-secondary)" }}>
               Understand the Origin of Every Text.
             </div>
           </div>
         </div>
 
-        <nav className="tx-nav" aria-label="Main navigation">
+        <nav className="tx-nav-pill-bar" aria-label="Main navigation">
           {(
             [
               ["analyzer", "Analyzer"],
@@ -113,7 +113,7 @@ export function App(): React.JSX.Element {
       </header>
 
       {navTab === "analyzer" && (
-        <main style={{ display: "flex", flexDirection: "column", gap: "22px" }}>
+        <main key="analyzer" className="tx-animate-page" style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
           <div>
             <h1 style={{ margin: 0, fontSize: "28px", fontWeight: 700, letterSpacing: "-0.025em" }}>
               AI Text Detector
@@ -132,7 +132,7 @@ export function App(): React.JSX.Element {
           <div className="tx-grid-main">
             {/* Left: Document Editor */}
             <section
-              className={`tx-card ${dragActive ? "drop-active" : ""}`}
+              className={`tx-card tx-stagger-1 ${dragActive ? "drop-active" : ""}`}
               onDragOver={(e) => {
                 e.preventDefault();
                 setDragActive(true);
@@ -190,7 +190,7 @@ export function App(): React.JSX.Element {
               {inputTab === "paste" && (
                 <>
                   {uploadedName && (
-                    <div style={{ fontSize: "12px", color: "var(--tx-orange)", fontWeight: 500, display: "flex", alignItems: "center", gap: "6px" }}>
+                    <div style={{ fontSize: "12px", color: "var(--tx-orange)", fontWeight: 600, display: "flex", alignItems: "center", gap: "6px" }}>
                       <FileText size={13} /> Loaded file: {uploadedName}
                     </div>
                   )}
@@ -204,7 +204,7 @@ export function App(): React.JSX.Element {
                     <span>
                       {wordCount.toLocaleString()} words · {text.length.toLocaleString()} / 150,000 characters
                     </span>
-                    <span style={{ color: wordCount > 0 && wordCount < 40 ? "var(--tx-warning)" : "var(--tx-ink-muted)" }}>
+                    <span style={{ color: wordCount > 0 && wordCount < 40 ? "var(--tx-warning)" : "var(--tx-ink-secondary)" }}>
                       {wordCount > 0 && wordCount < 40
                         ? `Add ${40 - wordCount} more words (min 40)`
                         : "Supports .docx, .pdf, .txt, .md"}
@@ -253,7 +253,7 @@ export function App(): React.JSX.Element {
                   <button
                     type="button"
                     className="tx-btn-secondary"
-                    style={{ height: "44px", justifyContent: "space-between" }}
+                    style={{ height: "44px", justifyContent: "space-between", borderRadius: "var(--tx-radius-control)" }}
                     onClick={() => {
                       setUploadedName(null);
                       setText(SAMPLE_HUMAN);
@@ -266,7 +266,7 @@ export function App(): React.JSX.Element {
                   <button
                     type="button"
                     className="tx-btn-secondary"
-                    style={{ height: "44px", justifyContent: "space-between" }}
+                    style={{ height: "44px", justifyContent: "space-between", borderRadius: "var(--tx-radius-control)" }}
                     onClick={() => {
                       setUploadedName(null);
                       setText(SAMPLE_AI);
@@ -297,44 +297,55 @@ export function App(): React.JSX.Element {
               ) : result ? (
                 <ProbabilityGauge data={result} />
               ) : (
-                <div
-                  className="tx-card"
-                  style={{
-                    height: "100%",
-                    display: "flex",
-                    flexDirection: "column",
-                    justifyContent: "space-between",
-                    gap: "16px",
-                  }}
-                >
-                  <div style={{ fontSize: "15px", fontWeight: 600 }}>Detection Result</div>
-                  <div style={{ display: "flex", alignItems: "center", gap: "18px", padding: "12px 0" }}>
-                    <div
-                      style={{
-                        width: "102px",
-                        height: "102px",
-                        borderRadius: "50%",
-                        border: "9px solid var(--tx-surface-muted)",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        fontSize: "19px",
-                        fontWeight: 700,
-                        color: "var(--tx-ink-muted)",
-                        flexShrink: 0,
-                      }}
-                    >
-                      —
-                    </div>
-                    <div>
-                      <div style={{ fontSize: "16px", fontWeight: 600 }}>No document analyzed</div>
-                      <p style={{ margin: "6px 0 0", fontSize: "13px", color: "var(--tx-ink-secondary)", lineHeight: 1.5 }}>
-                        Submit at least 40 words or upload a document to view calibrated probabilities and sentence-level insights.
-                      </p>
+                <div style={{ display: "flex", flexDirection: "column", gap: "18px", height: "100%" }}>
+                  <div
+                    className="tx-card tx-stagger-2"
+                    style={{
+                      flex: 1,
+                      display: "flex",
+                      flexDirection: "column",
+                      justifyContent: "space-between",
+                      gap: "16px",
+                    }}
+                  >
+                    <div style={{ fontSize: "15px", fontWeight: 600 }}>Detection Result</div>
+                    <div style={{ display: "flex", alignItems: "center", gap: "18px", padding: "10px 0" }}>
+                      <div
+                        style={{
+                          width: "100px",
+                          height: "100px",
+                          borderRadius: "50%",
+                          border: "9px solid var(--tx-surface-muted)",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          fontSize: "19px",
+                          fontWeight: 700,
+                          color: "var(--tx-ink-muted)",
+                          flexShrink: 0,
+                        }}
+                      >
+                        —
+                      </div>
+                      <div>
+                        <div style={{ fontSize: "16px", fontWeight: 600 }}>Ready to Analyze</div>
+                        <p style={{ margin: "6px 0 0", fontSize: "13px", color: "var(--tx-ink-secondary)", lineHeight: 1.5 }}>
+                          Submit at least 40 words or upload a document to inspect calibrated probabilities and sentence highlights.
+                        </p>
+                      </div>
                     </div>
                   </div>
-                  <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)", borderTop: "1px solid var(--tx-border)", paddingTop: "12px" }}>
-                    Results represent calibrated classifier probabilities, not proof of authorship.
+
+                  <div className="tx-card-accent tx-stagger-3" style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+                    <div style={{ fontSize: "11.5px", fontWeight: 600, opacity: 0.9 }}>
+                      Methodology
+                    </div>
+                    <div style={{ fontSize: "16px", fontWeight: 700, lineHeight: 1.3 }}>
+                      Dual-signal verification with explicit uncertainty.
+                    </div>
+                    <div style={{ fontSize: "12.5px", opacity: 0.92 }}>
+                      Passages under 40 words or strong detector disagreements are marked uncertain rather than guessed.
+                    </div>
                   </div>
                 </div>
               )}
@@ -346,21 +357,21 @@ export function App(): React.JSX.Element {
       )}
 
       {navTab === "breakdown" && (
-        <main style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+        <main key="breakdown" className="tx-animate-page" style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
           <div>
-            <h1 style={{ margin: 0, fontSize: "24px", fontWeight: 700, letterSpacing: "-0.02em" }}>
+            <h1 style={{ margin: 0, fontSize: "26px", fontWeight: 700, letterSpacing: "-0.02em" }}>
               Signal Breakdown
             </h1>
-            <p style={{ margin: "4px 0 0", fontSize: "14px", color: "var(--tx-ink-secondary)" }}>
-              Detailed breakdown of measured linguistic and structural signals for the current document.
+            <p style={{ margin: "6px 0 0", fontSize: "14.5px", color: "var(--tx-ink-secondary)" }}>
+              Inspect how stylometric rhythm, lexical phrasing, and sentence consistency contributed to the current document estimate.
             </p>
           </div>
           {result ? (
             <AgentComparisonCard data={result} />
           ) : (
-            <section className="tx-card">
+            <section className="tx-card tx-stagger-1">
               <p style={{ margin: 0, color: "var(--tx-ink-secondary)" }}>
-                Run an analysis in the Analyzer tab to inspect per-signal measurements.
+                Analyze a document in the Analyzer tab first to view its measured signal breakdown.
               </p>
             </section>
           )}
@@ -368,13 +379,13 @@ export function App(): React.JSX.Element {
       )}
 
       {navTab === "benchmarks" && (
-        <main style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+        <main key="benchmarks" className="tx-animate-page" style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
           <div>
-            <h1 style={{ margin: 0, fontSize: "24px", fontWeight: 700, letterSpacing: "-0.02em" }}>
+            <h1 style={{ margin: 0, fontSize: "26px", fontWeight: 700, letterSpacing: "-0.02em" }}>
               Model Benchmarks
             </h1>
-            <p style={{ margin: "4px 0 0", fontSize: "14px", color: "var(--tx-ink-secondary)" }}>
-              In-domain and cross-dataset evaluation metrics measured on locked, leakage-free test partitions.
+            <p style={{ margin: "6px 0 0", fontSize: "14.5px", color: "var(--tx-ink-secondary)" }}>
+              Verified precision, recall, F1-score, ROC-AUC, and false-positive rates measured on locked cross-dataset test splits.
             </p>
           </div>
           <MetricsDashboard />
@@ -382,16 +393,29 @@ export function App(): React.JSX.Element {
       )}
 
       {navTab === "about" && (
-        <main>
-          <section className="tx-card" style={{ maxWidth: "760px", display: "flex", flexDirection: "column", gap: "12px" }}>
-            <h1 style={{ margin: 0, fontSize: "22px", fontWeight: 700 }}>About Textora</h1>
-            <p style={{ margin: 0, fontSize: "14px", color: "var(--tx-ink-secondary)", lineHeight: 1.65 }}>
-              Textora coordinates two independently trained classical machine-learning detectors — one analyzing stylometric rhythm and structural diversity, and one analyzing word and character n-gram distributions — through a deterministic decision engine.
+        <main key="about" className="tx-animate-page" style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
+          <div>
+            <h1 style={{ margin: 0, fontSize: "26px", fontWeight: 700, letterSpacing: "-0.02em" }}>
+              About Textora
+            </h1>
+            <p style={{ margin: "6px 0 0", fontSize: "14.5px", color: "var(--tx-ink-secondary)" }}>
+              Architecture, calibration methodology, and responsible-use boundaries.
             </p>
-            <p style={{ margin: 0, fontSize: "14px", color: "var(--tx-ink-secondary)", lineHeight: 1.65 }}>
-              <strong>Privacy & Limitations:</strong> Submitted text is processed locally and never sent to external LLM APIs. Passages under 40 words, non-English prose, and strong detector disagreements are explicitly marked uncertain rather than guessed.
-            </p>
-          </section>
+          </div>
+          <div className="tx-grid-2">
+            <section className="tx-card tx-stagger-1" style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+              <h2 style={{ margin: 0, fontSize: "16px", fontWeight: 600 }}>How Textora Works</h2>
+              <p style={{ margin: 0, fontSize: "13.5px", color: "var(--tx-ink-secondary)", lineHeight: 1.65 }}>
+                Textora coordinates two independently trained classical machine-learning detectors — one evaluating stylometric rhythm and structural diversity, and one evaluating word and character n-gram distributions — through a deterministic decision engine.
+              </p>
+            </section>
+            <section className="tx-card tx-stagger-2" style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+              <h2 style={{ margin: 0, fontSize: "16px", fontWeight: 600 }}>Privacy & Scope</h2>
+              <p style={{ margin: 0, fontSize: "13.5px", color: "var(--tx-ink-secondary)", lineHeight: 1.65 }}>
+                Submitted documents are processed locally and never sent to external LLM APIs. Results represent calibrated classifier probabilities on English prose (≥ 40 words) and should be used as decision support rather than standalone proof of authorship.
+              </p>
+            </section>
+          </div>
         </main>
       )}
     </div>
