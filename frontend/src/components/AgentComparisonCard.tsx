@@ -128,18 +128,6 @@ export function AgentComparisonCard({ data }: { data: AnalyzeResponse }): React.
           </div>
         </section>
       )}
-
-      <section className="tx-card tx-stagger-3" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px" }}>
-        <div>
-          <div style={{ fontSize: "14px", fontWeight: 600 }}>Perplexity (External LLM Likelihood)</div>
-          <p style={{ margin: "4px 0 0", fontSize: "13px", color: "var(--tx-ink-secondary)" }}>
-            Not used — Textora relies strictly on calibrated classical ML models and never queries external LLMs.
-          </p>
-        </div>
-        <span style={{ fontSize: "12px", fontWeight: 600, color: "var(--tx-ink-secondary)" }}>
-          Not measured by design
-        </span>
-      </section>
     </div>
   );
 }
