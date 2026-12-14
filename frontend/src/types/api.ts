@@ -19,7 +19,7 @@ export interface SentenceHighlight {
   start_char: number;
   end_char: number;
   ai_probability: number;
-  label: "ai_leaning" | "human_leaning" | "neutral";
+  label: "ai_strong" | "ai_moderate" | "human_leaning" | "neutral";
   reason_codes: string[];
   reasons: ReasonSignal[];
 }

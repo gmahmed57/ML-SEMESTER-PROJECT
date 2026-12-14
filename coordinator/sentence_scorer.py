@@ -45,14 +45,16 @@ def score_sentences(
             p_sent = round(doc_p_ai, 6)
 
         if p_sent >= cfg.sentence_ai_leaning:
-            label = "ai_leaning"
+            label = "ai_strong"
+        elif p_sent >= 0.50:
+            label = "ai_moderate"
         elif p_sent <= cfg.sentence_human_leaning:
             label = "human_leaning"
         else:
             label = "neutral"
 
         reasons = explain_stylometric_signals(window_text, human_base) if label != "neutral" else []
-        if out2.status == "ok" and out2.reasons and label == "ai_leaning":
+        if out2.status == "ok" and out2.reasons and label in {"ai_strong", "ai_moderate"}:
             for r in out2.reasons:
                 if r.get("code") == "FORMULAIC_NGRAMS":
                     reasons.append(r)

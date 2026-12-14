@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 
 
 class AnalyzeTextRequest(BaseModel):
-    text: str = Field(..., min_length=1, max_length=30000)
+    text: str = Field(..., min_length=1, max_length=150000)
     include_sentences: bool = True
     save_to_history: bool = False
 

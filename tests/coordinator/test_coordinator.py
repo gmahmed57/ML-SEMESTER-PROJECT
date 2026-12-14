@@ -106,4 +106,4 @@ def test_valid_consensus_scores_sentences() -> None:
     assert out["decision"]["verdict"] == "ai_generated"
     assert out["decision"]["percent_ai"] > 65.0
     assert len(out["sentences"]) == 3
-    assert all(s["label"] == "ai_leaning" for s in out["sentences"])
+    assert all(s["label"] == "ai_strong" for s in out["sentences"])

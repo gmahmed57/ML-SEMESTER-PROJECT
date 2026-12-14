@@ -1,16 +1,16 @@
 import "./styles/tokens.css";
-import { ArrowRight, FileText, FileUp, Trash2, X } from "lucide-react";
+import { ArrowRight, FileText, FileUp, ListChecks, PenLine, Search, Trash2, UploadCloud } from "lucide-react";
 import React, { useState } from "react";
 import { analyzeText, extractTextFromFile } from "./api/client";
 import { AgentComparisonCard } from "./components/AgentComparisonCard";
 import { AnalyzingOverlay } from "./components/AnalyzingOverlay";
 import { HighlightedDocument } from "./components/HighlightedDocument";
-import { HistoryPanel } from "./components/HistoryPanel";
 import { MetricsDashboard } from "./components/MetricsDashboard";
 import { ProbabilityGauge } from "./components/ProbabilityGauge";
 import type { AnalyzeResponse } from "./types/api";
 
-type TabKey = "analyzer" | "agents" | "history" | "metrics";
+type NavTab = "analyzer" | "breakdown" | "benchmarks" | "about";
+type InputTab = "paste" | "upload" | "sample";
 
 const SAMPLE_AI =
   "In contemporary society, artificial intelligence plays an increasingly pivotal role in transforming communication, education, and economic productivity. Furthermore, it is important to note that these technological advancements offer both remarkable opportunities and complex ethical challenges. Consequently, stakeholders must carefully evaluate regulatory frameworks while fostering sustainable innovation across global communities.";
@@ -19,25 +19,24 @@ const SAMPLE_HUMAN =
   "I tried fixing the leaky kitchen tap myself on Saturday morning, which mostly meant soaking my shirt twice before realizing the washer had split down the middle. Hardware stores were packed, of course, so I waited twenty minutes behind someone buying forty pounds of grass seed. By noon the drip finally stopped, though I still don't trust my own plumbing work.";
 
 export function App(): React.JSX.Element {
-  const [tab, setTab] = useState<TabKey>("analyzer");
+  const [navTab, setNavTab] = useState<NavTab>("analyzer");
+  const [inputTab, setInputTab] = useState<InputTab>("paste");
   const [text, setText] = useState("");
   const [uploadedName, setUploadedName] = useState<string | null>(null);
   const [dragActive, setDragActive] = useState(false);
-  const [saveHistory, setSaveHistory] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<AnalyzeResponse | null>(null);
 
   const wordCount = text.trim() ? text.trim().split(/\s+/).length : 0;
-  const wordPct = Math.min(100, Math.round((wordCount / 40) * 100));
 
   const runAnalysis = async (passage: string) => {
     if (!passage.trim()) return;
     setError(null);
     setLoading(true);
-    const minAnim = new Promise((res) => setTimeout(res, 1050));
+    const minAnim = new Promise((res) => setTimeout(res, 1000));
     try {
-      const [data] = await Promise.all([analyzeText(passage, saveHistory), minAnim]);
+      const [data] = await Promise.all([analyzeText(passage, false), minAnim]);
       setResult(data);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Analysis failed");
@@ -53,8 +52,9 @@ export function App(): React.JSX.Element {
       const extracted = await extractTextFromFile(file);
       setUploadedName(extracted.filename);
       setText(extracted.text);
-      const minAnim = new Promise((res) => setTimeout(res, 950));
-      const [data] = await Promise.all([analyzeText(extracted.text, saveHistory), minAnim]);
+      setInputTab("paste");
+      const minAnim = new Promise((res) => setTimeout(res, 900));
+      const [data] = await Promise.all([analyzeText(extracted.text, false), minAnim]);
       setResult(data);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not read document");
@@ -70,196 +70,198 @@ export function App(): React.JSX.Element {
     if (file) void handleFile(file);
   };
 
-  const aiSentCount = result?.sentences.filter((s) => s.label === "ai_leaning").length ?? 0;
-  const humanSentCount = result?.sentences.filter((s) => s.label === "human_leaning").length ?? 0;
-
   return (
-    <div style={{ minHeight: "100vh", padding: "26px 24px 56px", maxWidth: "1160px", margin: "0 auto" }}>
-      <header
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          flexWrap: "wrap",
-          gap: "14px",
-          marginBottom: "24px",
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-          <img
-            src="/logo.png"
-            alt="Textora logo"
-            width={40}
-            height={40}
-            style={{
-              borderRadius: "12px",
-              objectFit: "cover",
-              border: "1px solid var(--border-subtle)",
-              boxShadow: "0 2px 8px rgba(28, 25, 23, 0.06)",
-            }}
-          />
-          <div>
-            <h1 style={{ margin: 0, fontSize: "20px", fontWeight: 800, letterSpacing: "-0.02em" }}>
+    <div className="tx-hero-bg" style={{ minHeight: "100vh" }}>
+      <div className="tx-hero-wave" />
+
+      <div style={{ position: "relative", zIndex: 1, maxWidth: "1140px", margin: "0 auto", padding: "22px 24px 64px" }}>
+        {/* Clean Header */}
+        <header
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: "16px",
+            marginBottom: "34px",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+            <img
+              src="/logo.png"
+              alt="Textora logo"
+              width={36}
+              height={36}
+              style={{ borderRadius: "9px", objectFit: "cover" }}
+            />
+            <span style={{ fontSize: "20px", fontWeight: 800, letterSpacing: "-0.02em" }}>
               Textora
-            </h1>
-            <span style={{ fontSize: "12px", color: "var(--ink-muted)" }}>
+            </span>
+            <span style={{ color: "#d1d5db" }}>|</span>
+            <span style={{ fontSize: "13px", color: "var(--ink-secondary)" }}>
               Understand the Origin of Every Text.
             </span>
           </div>
-        </div>
 
-        <nav className="vt-pill-nav" aria-label="Main navigation">
-          {(
-            [
-              ["analyzer", "Document Analyzer"],
-              ["agents", "Signal Breakdown"],
-              ["history", "Scan History"],
-              ["metrics", "Benchmarks"],
-            ] as const
-          ).map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              className={`vt-pill-tab ${tab === key ? "active" : ""}`}
-              onClick={() => setTab(key)}
-            >
-              {label}
-            </button>
-          ))}
-        </nav>
-      </header>
+          <nav style={{ display: "flex", gap: "24px" }} aria-label="Main navigation">
+            {(
+              [
+                ["analyzer", "Analyzer"],
+                ["breakdown", "Signal Breakdown"],
+                ["benchmarks", "Benchmarks"],
+                ["about", "About"],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                className={`tx-nav-link ${navTab === key ? "active" : ""}`}
+                onClick={() => setNavTab(key)}
+              >
+                {label}
+              </button>
+            ))}
+          </nav>
+        </header>
 
-      {error && (
-        <div className="vt-card vt-animate-in" role="alert" style={{ marginBottom: "18px", borderColor: "#fca5a5" }}>
-          <strong style={{ color: "#b91c1c" }}>Notice:</strong> {error}
-        </div>
-      )}
+        {navTab === "analyzer" && (
+          <div style={{ display: "flex", flexDirection: "column", gap: "22px" }}>
+            {/* Hero Title */}
+            <div>
+              <h1 style={{ margin: 0, fontSize: "38px", fontWeight: 800, letterSpacing: "-0.03em", lineHeight: 1.1 }}>
+                AI Text Detector
+              </h1>
+              <p style={{ margin: "8px 0 0", fontSize: "15.5px", color: "var(--ink-secondary)" }}>
+                Check if your text is human-written or AI-generated with calibrated confidence and sentence-level highlights.
+              </p>
+            </div>
 
-      {tab === "analyzer" && (
-        <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "minmax(0, 1.35fr) minmax(320px, 1fr)",
-              gap: "18px",
-              alignItems: "stretch",
-            }}
-          >
-            {/* Left Bento Card: Editor & Document Dropzone */}
-            <section
-              className={`vt-card ${dragActive ? "vt-dropzone-active" : ""}`}
-              onDragOver={(e) => {
-                e.preventDefault();
-                setDragActive(true);
+            {error && (
+              <div className="vt-card vt-animate-in" role="alert" style={{ borderColor: "#fca5a5", padding: "14px 18px" }}>
+                <strong style={{ color: "#b91c1c" }}>Notice:</strong> {error}
+              </div>
+            )}
+
+            {/* Main 2-Column Workspace */}
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "minmax(0, 1.35fr) minmax(320px, 1fr)",
+                gap: "22px",
+                alignItems: "stretch",
               }}
-              onDragLeave={() => setDragActive(false)}
-              onDrop={handleDrop}
-              style={{ display: "flex", flexDirection: "column", gap: "14px" }}
             >
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                  <span style={{ fontSize: "14.5px", fontWeight: 700 }}>Paste or Drop Document</span>
-                  {uploadedName && (
-                    <span
-                      style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: "5px",
-                        background: "var(--accent-orange-soft)",
-                        color: "#9a3412",
-                        padding: "3px 10px",
-                        borderRadius: "999px",
-                        fontSize: "11.5px",
-                        fontWeight: 600,
-                      }}
+              {/* Left Card: Input with 3 clean tabs */}
+              <section
+                className={`vt-card ${dragActive ? "vt-dropzone-active" : ""}`}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setDragActive(true);
+                }}
+                onDragLeave={() => setDragActive(false)}
+                onDrop={handleDrop}
+                style={{ display: "flex", flexDirection: "column", gap: "14px", padding: "16px 22px 22px" }}
+              >
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid var(--border-subtle)" }}>
+                  <div style={{ display: "flex", gap: "4px" }}>
+                    <button
+                      type="button"
+                      className={`tx-card-tab ${inputTab === "paste" ? "active" : ""}`}
+                      onClick={() => setInputTab("paste")}
                     >
-                      <FileText size={12} />
-                      {uploadedName}
-                      <button
-                        type="button"
-                        aria-label="Clear file"
-                        onClick={() => setUploadedName(null)}
-                        style={{ border: "none", background: "transparent", cursor: "pointer", padding: 0, color: "inherit" }}
-                      >
-                        <X size={12} />
-                      </button>
-                    </span>
-                  )}
-                </div>
+                      <PenLine size={15} />
+                      Paste Text
+                    </button>
+                    <button
+                      type="button"
+                      className={`tx-card-tab ${inputTab === "upload" ? "active" : ""}`}
+                      onClick={() => setInputTab("upload")}
+                    >
+                      <UploadCloud size={15} />
+                      Upload Document
+                    </button>
+                    <button
+                      type="button"
+                      className={`tx-card-tab ${inputTab === "sample" ? "active" : ""}`}
+                      onClick={() => setInputTab("sample")}
+                    >
+                      <ListChecks size={15} />
+                      Sample Text
+                    </button>
+                  </div>
 
-                <div style={{ display: "flex", gap: "6px" }}>
-                  <button type="button" className="vt-btn-ghost" onClick={() => { setUploadedName(null); setText(SAMPLE_HUMAN); }}>
-                    Human Sample
-                  </button>
-                  <button type="button" className="vt-btn-ghost" onClick={() => { setUploadedName(null); setText(SAMPLE_AI); }}>
-                    Synthetic Sample
-                  </button>
                   {text && (
                     <button
                       type="button"
                       className="vt-btn-ghost"
                       aria-label="Clear text"
                       onClick={() => { setText(""); setUploadedName(null); setResult(null); }}
+                      style={{ padding: "5px 10px" }}
                     >
                       <Trash2 size={13} />
                     </button>
                   )}
                 </div>
-              </div>
 
-              <textarea
-                value={text}
-                onChange={(e) => setText(e.target.value)}
-                placeholder="Paste any English article, essay, or report (40+ words), or drag & drop a .docx, .pdf, or .txt file here…"
-                rows={10}
-                style={{
-                  width: "100%",
-                  border: "1px solid var(--border-subtle)",
-                  background: "var(--bg-canvas)",
-                  borderRadius: "16px",
-                  padding: "16px",
-                  fontSize: "14px",
-                  lineHeight: 1.65,
-                  resize: "vertical",
-                  fontFamily: "inherit",
-                  color: "var(--ink-primary)",
-                  outline: "none",
-                }}
-              />
+                {inputTab === "paste" && (
+                  <>
+                    {uploadedName && (
+                      <div style={{ fontSize: "12px", color: "var(--accent-orange-hover)", fontWeight: 600, display: "flex", alignItems: "center", gap: "6px" }}>
+                        <FileText size={13} /> Loaded: {uploadedName}
+                      </div>
+                    )}
+                    <textarea
+                      value={text}
+                      onChange={(e) => setText(e.target.value)}
+                      placeholder="Paste your text here or write something to analyze (up to 20,000+ words)..."
+                      rows={10}
+                      style={{
+                        width: "100%",
+                        border: "1px solid var(--border-subtle)",
+                        background: "#ffffff",
+                        borderRadius: "12px",
+                        padding: "14px",
+                        fontSize: "14px",
+                        lineHeight: 1.65,
+                        resize: "vertical",
+                        fontFamily: "inherit",
+                        color: "var(--ink-primary)",
+                        outline: "none",
+                      }}
+                    />
+                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: "12px", color: "var(--ink-muted)" }}>
+                      <span>
+                        {wordCount.toLocaleString()} words · {text.length.toLocaleString()} characters
+                      </span>
+                      <span style={{ color: wordCount > 0 && wordCount < 40 ? "#d97706" : "var(--ink-muted)" }}>
+                        {wordCount > 0 && wordCount < 40 ? `Need ${40 - wordCount} more words` : "Min 40 words · Max 150,000 chars"}
+                      </span>
+                    </div>
+                  </>
+                )}
 
-              <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "12px" }}>
-                  <span style={{ color: wordCount >= 40 ? "var(--accent-sage)" : "var(--ink-muted)", fontWeight: 600 }}>
-                    {wordCount} words {wordCount > 0 && wordCount < 40 ? "· add " + (40 - wordCount) + " more for full analysis" : wordCount >= 40 ? "· ready for analysis" : ""}
-                  </span>
-                  <span style={{ color: "var(--ink-muted)" }}>Supports .docx, .pdf, .txt</span>
-                </div>
-                <div style={{ height: "4px", borderRadius: "999px", background: "var(--bg-subtle)", overflow: "hidden" }}>
-                  <div
+                {inputTab === "upload" && (
+                  <label
                     style={{
-                      width: `${wordPct}%`,
-                      height: "100%",
-                      background: wordCount >= 40 ? "var(--accent-sage)" : "var(--accent-orange)",
-                      transition: "width 0.25s ease, background-color 0.25s ease",
+                      border: "2px dashed #d1d5db",
+                      borderRadius: "14px",
+                      padding: "54px 20px",
+                      textAlign: "center",
+                      cursor: "pointer",
+                      background: "#faf9f7",
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      gap: "10px",
                     }}
-                  />
-                </div>
-              </div>
-
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px", marginTop: "2px" }}>
-                <label style={{ fontSize: "12px", color: "var(--ink-secondary)", display: "inline-flex", alignItems: "center", gap: "6px", cursor: "pointer" }}>
-                  <input
-                    type="checkbox"
-                    checked={saveHistory}
-                    onChange={(e) => setSaveHistory(e.target.checked)}
-                  />
-                  Save summary to local history
-                </label>
-
-                <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
-                  <label className="vt-btn-ghost" style={{ cursor: "pointer" }}>
-                    <FileUp size={14} />
-                    Upload Document
+                  >
+                    <FileUp size={28} color="var(--accent-orange)" />
+                    <div style={{ fontSize: "14.5px", fontWeight: 700 }}>
+                      Drop a Word (.docx), PDF, or Text file here
+                    </div>
+                    <div style={{ fontSize: "12.5px", color: "var(--ink-muted)" }}>
+                      or click to browse from your computer (up to 5 MB)
+                    </div>
                     <input
                       type="file"
                       accept=".txt,.md,.pdf,.docx,.doc"
@@ -271,103 +273,115 @@ export function App(): React.JSX.Element {
                       }}
                     />
                   </label>
+                )}
 
-                  <button
-                    type="button"
-                    className="vt-btn-primary"
-                    disabled={loading || !text.trim()}
-                    onClick={() => void runAnalysis(text)}
-                  >
-                    {loading ? "Analyzing…" : "Analyze Text"}
-                    <ArrowRight size={15} />
-                  </button>
-                </div>
-              </div>
-            </section>
+                {inputTab === "sample" && (
+                  <div style={{ display: "flex", flexDirection: "column", gap: "12px", padding: "12px 0" }}>
+                    <button
+                      type="button"
+                      className="vt-btn-ghost"
+                      style={{ justifyContent: "space-between", padding: "14px 16px" }}
+                      onClick={() => { setUploadedName(null); setText(SAMPLE_HUMAN); setInputTab("paste"); }}
+                    >
+                      <span>Load Human-Written Narrative Sample</span>
+                      <ArrowRight size={15} />
+                    </button>
+                    <button
+                      type="button"
+                      className="vt-btn-ghost"
+                      style={{ justifyContent: "space-between", padding: "14px 16px" }}
+                      onClick={() => { setUploadedName(null); setText(SAMPLE_AI); setInputTab("paste"); }}
+                    >
+                      <span>Load Machine-Generated Essay Sample</span>
+                      <ArrowRight size={15} />
+                    </button>
+                  </div>
+                )}
 
-            {/* Right Bento Stack */}
-            <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
-              {loading ? (
-                <AnalyzingOverlay />
-              ) : result ? (
-                <>
+                <button
+                  type="button"
+                  className="tx-btn-orange"
+                  disabled={loading || !text.trim()}
+                  onClick={() => void runAnalysis(text)}
+                >
+                  <Search size={16} />
+                  {loading ? "Analyzing Text…" : "Analyze Text"}
+                  <ArrowRight size={16} />
+                </button>
+              </section>
+
+              {/* Right Card: Detection Result / Animation */}
+              <div>
+                {loading ? (
+                  <AnalyzingOverlay />
+                ) : result ? (
                   <ProbabilityGauge data={result} />
-                  <section className="vt-card-orange vt-animate-in" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
-                    <div>
-                      <div style={{ fontSize: "11.5px", opacity: 0.9 }}>Flagged Sentences</div>
-                      <div style={{ fontSize: "26px", fontWeight: 800, marginTop: "2px" }}>
-                        {aiSentCount}
-                        <span style={{ fontSize: "13px", fontWeight: 600, opacity: 0.9 }}>
-                          {" "}/ {result.sentences.length}
-                        </span>
-                      </div>
-                    </div>
-                    <div>
-                      <div style={{ fontSize: "11.5px", opacity: 0.9 }}>Natural Sentences</div>
-                      <div style={{ fontSize: "26px", fontWeight: 800, marginTop: "2px" }}>
-                        {humanSentCount}
-                        <span style={{ fontSize: "13px", fontWeight: 600, opacity: 0.9 }}>
-                          {" "}/ {result.sentences.length}
-                        </span>
-                      </div>
-                    </div>
-                  </section>
-                </>
-              ) : (
-                <>
-                  <section className="vt-card" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", flex: 1 }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                      <span style={{ fontSize: "13px", fontWeight: 700, color: "var(--ink-secondary)" }}>
-                        Origin Estimate
-                      </span>
-                      <span style={{ fontSize: "11.5px", fontWeight: 600, padding: "4px 10px", borderRadius: "999px", background: "var(--bg-subtle)", color: "var(--ink-muted)" }}>
-                        Awaiting Input
-                      </span>
-                    </div>
-                    <div style={{ textAlign: "center", padding: "24px 8px" }}>
-                      <div style={{ fontSize: "34px", fontWeight: 800, color: "var(--ink-muted)", opacity: 0.45 }}>
+                ) : (
+                  <div className="vt-card" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", height: "100%" }}>
+                    <div style={{ fontSize: "16px", fontWeight: 700 }}>Detection Result</div>
+                    <div style={{ display: "flex", alignItems: "center", gap: "20px", padding: "18px 0" }}>
+                      <div
+                        style={{
+                          width: "104px",
+                          height: "104px",
+                          borderRadius: "50%",
+                          border: "10px solid #ffedd5",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          fontSize: "20px",
+                          fontWeight: 800,
+                          color: "var(--ink-muted)",
+                          flexShrink: 0,
+                        }}
+                      >
                         —%
                       </div>
-                      <p style={{ margin: "6px 0 0", fontSize: "13px", color: "var(--ink-muted)", lineHeight: 1.5 }}>
-                        Submit a passage or upload a Word/PDF file to view calibrated confidence and sentence highlights.
-                      </p>
+                      <div>
+                        <div style={{ fontSize: "18px", fontWeight: 700 }}>Ready to Analyze</div>
+                        <p style={{ margin: "6px 0 0", fontSize: "13px", color: "var(--ink-muted)", lineHeight: 1.5 }}>
+                          Paste text or upload a .docx / .pdf file on the left to inspect calibrated probabilities and sentence highlights.
+                        </p>
+                      </div>
                     </div>
-                  </section>
-
-                  <section className="vt-card-orange" style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-                    <div style={{ fontSize: "11.5px", fontWeight: 700, opacity: 0.9, letterSpacing: "0.03em", textTransform: "uppercase" }}>
-                      Private & Transparent
+                    <div style={{ fontSize: "12px", color: "var(--ink-muted)", borderTop: "1px solid var(--border-subtle)", paddingTop: "12px" }}>
+                      Passages under 40 words are marked uncertain rather than guessed.
                     </div>
-                    <div style={{ fontSize: "18px", fontWeight: 700, lineHeight: 1.3 }}>
-                      Sentence-level clarity without guesswork.
-                    </div>
-                    <p style={{ margin: 0, fontSize: "12.5px", opacity: 0.92, lineHeight: 1.5 }}>
-                      Documents are processed locally and never stored unless you opt in. Short inputs under 40 words are marked uncertain rather than guessed.
-                    </p>
-                  </section>
-                </>
-              )}
+                  </div>
+                )}
+              </div>
             </div>
+
+            {!loading && result && <HighlightedDocument sentences={result.sentences} />}
           </div>
+        )}
 
-          {!loading && result && <HighlightedDocument sentences={result.sentences} />}
-        </div>
-      )}
+        {navTab === "breakdown" && (
+          result ? (
+            <AgentComparisonCard data={result} />
+          ) : (
+            <section className="vt-card">
+              <p style={{ margin: 0, fontSize: "13.5px", color: "var(--ink-muted)" }}>
+                Run an analysis in the Analyzer tab to inspect the signal breakdown.
+              </p>
+            </section>
+          )
+        )}
 
-      {tab === "agents" && (
-        result ? (
-          <AgentComparisonCard data={result} />
-        ) : (
-          <section className="vt-card">
-            <p style={{ margin: 0, fontSize: "13.5px", color: "var(--ink-muted)" }}>
-              Analyze a document first to inspect the signal breakdown.
+        {navTab === "benchmarks" && <MetricsDashboard />}
+
+        {navTab === "about" && (
+          <section className="vt-card vt-animate-in" style={{ maxWidth: "760px" }}>
+            <h2 style={{ margin: "0 0 10px", fontSize: "18px" }}>About Textora</h2>
+            <p style={{ fontSize: "14px", color: "var(--ink-secondary)", lineHeight: 1.65 }}>
+              Textora combines two independent, calibrated machine-learning detectors — one focused on writing rhythm and structural diversity, and one focused on lexical and subword phrasing — coordinated deterministically to estimate the origin of English prose.
+            </p>
+            <p style={{ fontSize: "13.5px", color: "var(--ink-muted)", lineHeight: 1.6 }}>
+              No submitted text is persisted or sent to third-party services. All probabilities represent calibrated classifier estimates on evaluation benchmarks and should be used as decision support rather than standalone proof of authorship.
             </p>
           </section>
-        )
-      )}
-
-      {tab === "history" && <HistoryPanel />}
-      {tab === "metrics" && <MetricsDashboard />}
+        )}
+      </div>
     </div>
   );
 }

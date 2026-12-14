@@ -1,7 +1,7 @@
 version: 1
 frozen: true
 min_words: 40
-max_chars: 30000
+max_chars: 150000
 language_guard:
   enabled: true
   min_function_word_ratio: 0.152
@@ -22,6 +22,6 @@ allow_single_agent: false
 sentence:
   window_min_words: 40
   window_max_words: 120
-  ai_leaning: 0.9
-  human_leaning: 0.1
-  max_explained_sentences: 40
+  ai_leaning: 0.70
+  human_leaning: 0.35
+  max_explained_sentences: 120

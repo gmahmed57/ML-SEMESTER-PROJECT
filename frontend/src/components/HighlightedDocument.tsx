@@ -7,36 +7,43 @@ export function HighlightedDocument({
   sentences: SentenceHighlight[];
 }): React.JSX.Element {
   const [selected, setSelected] = useState<SentenceHighlight | null>(
-    sentences.find((s) => s.label === "ai_leaning") ?? sentences[0] ?? null
+    sentences.find((s) => s.label === "ai_strong" || s.label === "ai_moderate") ??
+      sentences[0] ??
+      null
   );
 
   if (sentences.length === 0) {
-    return (
-      <div className="vt-card">
-        <p style={{ margin: 0, fontSize: "13px", color: "var(--ink-muted)" }}>
-          Sentence-level attribution is shown once a valid passage (≥ 40 words) is analyzed.
-        </p>
-      </div>
-    );
+    return <></>;
   }
+
+  const getClass = (label: SentenceHighlight["label"]) => {
+    if (label === "ai_strong") return "tx-sent-red";
+    if (label === "ai_moderate") return "tx-sent-yellow";
+    if (label === "human_leaning") return "tx-sent-green";
+    return "tx-sent-neutral";
+  };
 
   return (
     <section className="vt-card vt-animate-in" style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px" }}>
         <div>
-          <h2 style={{ fontSize: "16px", margin: 0 }}>Sentence-Level Attribution</h2>
+          <h2 style={{ fontSize: "16px", margin: 0 }}>Sentence-Level Highlights</h2>
           <p style={{ margin: "2px 0 0", fontSize: "12px", color: "var(--ink-muted)" }}>
-            Click any highlighted sentence to inspect its contextual window score and linguistic signals.
+            Click any sentence to inspect its contextual probability and linguistic cues.
           </p>
         </div>
-        <div style={{ display: "flex", gap: "12px", fontSize: "12px", fontWeight: 600 }}>
+        <div style={{ display: "flex", gap: "14px", fontSize: "12px", fontWeight: 600, flexWrap: "wrap" }}>
           <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
-            <span style={{ width: "12px", height: "12px", borderRadius: "3px", background: "#ffedd5", borderBottom: "2px solid #f97316" }} />
-            AI-leaning
+            <span style={{ width: "12px", height: "12px", borderRadius: "3px", background: "#fee2e2", borderBottom: "2px solid #dc2626" }} />
+            High AI Signal (≥70%)
           </span>
           <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
-            <span style={{ width: "12px", height: "12px", borderRadius: "3px", background: "#ecfdf5", borderBottom: "2px solid #16a34a" }} />
-            Human-leaning
+            <span style={{ width: "12px", height: "12px", borderRadius: "3px", background: "#fef3c7", borderBottom: "2px solid #d97706" }} />
+            Moderate AI Signal (50–69%)
+          </span>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+            <span style={{ width: "12px", height: "12px", borderRadius: "3px", background: "#dcfce7", borderBottom: "2px solid #16a34a" }} />
+            Human-leaning (≤35%)
           </span>
         </div>
       </div>
@@ -45,21 +52,17 @@ export function HighlightedDocument({
         <div
           className="vt-serif"
           style={{
-            background: "var(--bg-canvas)",
+            background: "#faf9f7",
+            border: "1px solid var(--border-subtle)",
             padding: "18px",
-            borderRadius: "16px",
+            borderRadius: "14px",
             fontSize: "16px",
-            lineHeight: 1.8,
+            lineHeight: 1.85,
             color: "var(--ink-primary)",
           }}
         >
           {sentences.map((s) => {
-            const cls =
-              s.label === "ai_leaning"
-                ? "vt-sent-ai"
-                : s.label === "human_leaning"
-                  ? "vt-sent-human"
-                  : "vt-sent-neutral";
+            const cls = getClass(s.label);
             const isSel = selected?.index === s.index;
             return (
               <React.Fragment key={s.index}>
@@ -82,9 +85,9 @@ export function HighlightedDocument({
         {selected && (
           <aside
             style={{
-              background: "var(--bg-canvas)",
+              background: "#faf9f7",
               border: "1px solid var(--border-subtle)",
-              borderRadius: "16px",
+              borderRadius: "14px",
               padding: "16px",
             }}
           >
@@ -98,7 +101,7 @@ export function HighlightedDocument({
               </span>
             </div>
             <div style={{ fontSize: "12.5px", fontWeight: 600, marginBottom: "10px", textTransform: "capitalize" }}>
-              Category: {selected.label.replace("_", " ")}
+              Tier: {selected.label.replace("_", " ")}
             </div>
             {selected.reasons.length > 0 ? (
               <ul style={{ margin: 0, paddingLeft: "18px", fontSize: "12.5px", color: "var(--ink-secondary)", lineHeight: 1.5 }}>
@@ -108,7 +111,7 @@ export function HighlightedDocument({
               </ul>
             ) : (
               <p style={{ margin: 0, fontSize: "12px", color: "var(--ink-muted)" }}>
-                No strong stylometric or n-gram deviation in this contextual window.
+                No strong stylometric or lexical deviation in this contextual window.
               </p>
             )}
           </aside>

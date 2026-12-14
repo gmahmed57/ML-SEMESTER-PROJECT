@@ -1,121 +1,164 @@
+import { FileText, ShieldCheck, Zap } from "lucide-react";
 import React from "react";
 import type { AnalyzeResponse } from "../types/api";
 
 export function ProbabilityGauge({ data }: { data: AnalyzeResponse }): React.JSX.Element {
   const pct = data.percent_ai;
-  const arcLen = 220;
-  const filled = pct !== null ? (Math.max(0, Math.min(100, pct)) / 100) * arcLen : 0;
+  const pctHuman = data.percent_human;
+  const radius = 44;
+  const circumference = 2 * Math.PI * radius;
+  const filled = pct !== null ? (Math.max(0, Math.min(100, pct)) / 100) * circumference : 0;
 
-  let stroke = "#78716c";
-  let badgeBg = "#efece6";
-  let badgeFg = "#57534e";
-  let label = "Uncertain";
+  let ringColor = "#9ca3af";
+  let titleText = "Uncertain";
+  let titleColor = "#4b5563";
+  let descText = "Insufficient signal to classify reliably.";
 
   if (data.verdict === "ai_generated") {
-    stroke = "#f97316";
-    badgeBg = "#ffedd5";
-    badgeFg = "#9a3412";
-    label = "Likely Machine-Generated";
+    ringColor = "#f97316";
+    titleText = "Likely AI-Generated";
+    titleColor = "#f97316";
+    descText = `This text has a ${pct?.toFixed(1)}% probability of being AI-generated.`;
   } else if (data.verdict === "human_written") {
-    stroke = "#16a34a";
-    badgeBg = "#dcfce7";
-    badgeFg = "#166534";
-    label = "Likely Human-Written";
+    ringColor = "#16a34a";
+    titleText = "Likely Human-Written";
+    titleColor = "#16a34a";
+    descText = `This text has a ${pctHuman?.toFixed(1)}% probability of being human-written.`;
   } else if (data.uncertain_reason === "too_short") {
-    label = "Uncertain (< 40 words)";
+    titleText = "Too Short (< 40 words)";
+    descText = "Provide at least 40 words for a reliable calibrated estimate.";
   } else if (data.uncertain_reason === "agents_disagree") {
-    label = "Uncertain (Agents Disagree)";
+    titleText = "Mixed / Disagreement";
+    descText = "Independent detectors disagreed; result withheld rather than guessed.";
   } else if (data.uncertain_reason === "borderline") {
-    stroke = "#d97706";
-    badgeBg = "#fef3c7";
-    badgeFg = "#92400e";
-    label = "Borderline / Inconclusive";
+    ringColor = "#f97316";
+    titleText = "Mixed / Borderline";
+    titleColor = "#ea580c";
+    descText = `This text has a ${pct?.toFixed(1)}% probability of being AI-generated.`;
   }
 
   return (
-    <div className="vt-card vt-animate-in" style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <span style={{ fontSize: "13px", fontWeight: 700, color: "var(--ink-secondary)" }}>
-          Calibrated Estimate
-        </span>
-        <span
-          style={{
-            padding: "5px 12px",
-            borderRadius: "999px",
-            fontSize: "12px",
-            fontWeight: 700,
-            background: badgeBg,
-            color: badgeFg,
-          }}
-        >
-          {label}
-        </span>
+    <div className="vt-card vt-animate-in" style={{ display: "flex", flexDirection: "column", gap: "20px", height: "100%" }}>
+      <div style={{ fontSize: "16px", fontWeight: 700, color: "var(--ink-primary)" }}>
+        Detection Result
       </div>
 
-      <div style={{ display: "flex", alignItems: "center", gap: "20px", padding: "6px 0" }}>
-        <svg width="160" height="92" viewBox="0 0 180 102" aria-label="Probability gauge">
-          <path
-            d="M 20 90 A 70 70 0 0 1 160 90"
-            fill="none"
-            stroke="#efece6"
-            strokeWidth="14"
-            strokeLinecap="round"
-          />
-          {pct !== null && (
-            <path
-              d="M 20 90 A 70 70 0 0 1 160 90"
+      {/* Circular Donut Gauge + Status */}
+      <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
+        <div style={{ position: "relative", width: "108px", height: "108px", flexShrink: 0 }}>
+          <svg width="108" height="108" viewBox="0 0 108 108" style={{ transform: "rotate(-90deg)" }}>
+            <circle
+              cx="54"
+              cy="54"
+              r={radius}
               fill="none"
-              stroke={stroke}
-              strokeWidth="14"
-              strokeLinecap="round"
-              strokeDasharray={`${filled} ${arcLen}`}
-              style={{ transition: "stroke-dasharray 0.7s cubic-bezier(0.22, 1, 0.36, 1)" }}
+              stroke="#ffedd5"
+              strokeWidth="10"
             />
-          )}
-        </svg>
-
-        <div>
-          <div style={{ fontSize: "38px", fontWeight: 800, letterSpacing: "-0.03em", lineHeight: 1 }}>
+            {pct !== null && (
+              <circle
+                cx="54"
+                cy="54"
+                r={radius}
+                fill="none"
+                stroke={ringColor}
+                strokeWidth="10"
+                strokeLinecap="round"
+                strokeDasharray={`${filled} ${circumference}`}
+                style={{ transition: "stroke-dasharray 0.75s cubic-bezier(0.22, 1, 0.36, 1)" }}
+              />
+            )}
+          </svg>
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontSize: "21px",
+              fontWeight: 800,
+              color: "var(--ink-primary)",
+            }}
+          >
             {pct !== null ? `${pct.toFixed(1)}%` : "—"}
           </div>
-          <div style={{ fontSize: "12.5px", color: "var(--ink-muted)", marginTop: "6px" }}>
-            {pct !== null
-              ? `AI-generated probability · ${data.percent_human?.toFixed(1)}% Human`
-              : "Score withheld by safety guardrail"}
+        </div>
+
+        <div>
+          <div style={{ fontSize: "20px", fontWeight: 800, color: titleColor, lineHeight: 1.2 }}>
+            {titleText}
           </div>
+          <p style={{ margin: "6px 0 0", fontSize: "13px", color: "var(--ink-secondary)", lineHeight: 1.45 }}>
+            {descText}
+          </p>
         </div>
       </div>
 
+      {/* 3-Column Stats */}
       <div
         style={{
           display: "grid",
           gridTemplateColumns: "1fr 1fr 1fr",
-          gap: "8px",
-          background: "var(--bg-canvas)",
-          padding: "12px",
-          borderRadius: "14px",
-          fontSize: "12px",
+          gap: "10px",
+          paddingTop: "14px",
+          borderTop: "1px solid var(--border-subtle)",
         }}
       >
-        <div>
-          <div style={{ color: "var(--ink-muted)" }}>Agreement</div>
-          <div style={{ fontWeight: 700, marginTop: "2px", textTransform: "capitalize" }}>
-            {data.agreement_status}
+        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <FileText size={16} color="var(--ink-muted)" />
+          <div>
+            <div style={{ fontSize: "11px", color: "var(--ink-muted)" }}>Words</div>
+            <div style={{ fontSize: "13.5px", fontWeight: 700 }}>{data.n_words}</div>
           </div>
         </div>
-        <div>
-          <div style={{ color: "var(--ink-muted)" }}>Words</div>
-          <div style={{ fontWeight: 700, marginTop: "2px" }}>{data.n_words}</div>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <Zap size={16} color="var(--ink-muted)" />
+          <div>
+            <div style={{ fontSize: "11px", color: "var(--ink-muted)" }}>Latency</div>
+            <div style={{ fontSize: "13.5px", fontWeight: 700 }}>{Math.round(data.total_latency_ms)} ms</div>
+          </div>
         </div>
-        <div>
-          <div style={{ color: "var(--ink-muted)" }}>Latency</div>
-          <div style={{ fontWeight: 700, marginTop: "2px" }}>{data.total_latency_ms} ms</div>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <ShieldCheck size={16} color="var(--ink-muted)" />
+          <div>
+            <div style={{ fontSize: "11px", color: "var(--ink-muted)" }}>Consensus</div>
+            <div style={{ fontSize: "13.5px", fontWeight: 700, textTransform: "capitalize" }}>
+              {data.agreement_status}
+            </div>
+          </div>
         </div>
       </div>
 
-      <p style={{ margin: 0, fontSize: "11.5px", color: "var(--ink-muted)", lineHeight: 1.45 }}>
-        {data.disclaimer}
-      </p>
+      {/* Signal Analysis Stacked Bar */}
+      <div style={{ display: "flex", flexDirection: "column", gap: "8px", paddingTop: "8px", borderTop: "1px solid var(--border-subtle)" }}>
+        <div style={{ fontSize: "13px", fontWeight: 700 }}>Signal Analysis</div>
+        <div style={{ height: "8px", borderRadius: "999px", background: "#e5e7eb", overflow: "hidden" }}>
+          <div
+            style={{
+              width: `${pct ?? 0}%`,
+              height: "100%",
+              background: ringColor,
+              borderRadius: "999px",
+              transition: "width 0.7s cubic-bezier(0.22, 1, 0.36, 1)",
+            }}
+          />
+        </div>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: "12px", color: "var(--ink-secondary)" }}>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+            <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: ringColor }} />
+            AI Signals
+          </span>
+          <strong>{pct !== null ? `${pct.toFixed(1)}%` : "—"}</strong>
+        </div>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: "12px", color: "var(--ink-secondary)" }}>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+            <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: "#d1d5db" }} />
+            Human Signals
+          </span>
+          <strong>{pctHuman !== null ? `${pctHuman.toFixed(1)}%` : "—"}</strong>
+        </div>
+      </div>
     </div>
   );
 }

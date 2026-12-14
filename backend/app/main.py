@@ -113,7 +113,7 @@ async def extract_text_endpoint(file: Annotated[UploadFile, File(...)]) -> dict[
     raw_bytes = await file.read()
     if len(raw_bytes) > 5 * 1024 * 1024:
         raise HTTPException(status_code=413, detail="File exceeds 5 MB limit.")
-    extracted = _extract_uploaded_text(file.filename or "", raw_bytes)[:30000].strip()
+    extracted = _extract_uploaded_text(file.filename or "", raw_bytes)[:150000].strip()
     if not extracted:
         raise HTTPException(status_code=422, detail="No readable text found in uploaded file.")
     return {"filename": file.filename or "document", "text": extracted}
@@ -130,7 +130,7 @@ async def analyze_file(
     if len(raw_bytes) > 5 * 1024 * 1024:
         raise HTTPException(status_code=413, detail="File exceeds 5 MB limit.")
 
-    extracted = _extract_uploaded_text(file.filename or "", raw_bytes)[:30000].strip()
+    extracted = _extract_uploaded_text(file.filename or "", raw_bytes)[:150000].strip()
     if not extracted:
         raise HTTPException(status_code=422, detail="No readable text found in uploaded file.")
 
