@@ -40,17 +40,17 @@ export function HighlightedDocument({
           </p>
         </div>
 
-        <div style={{ display: "flex", gap: "16px", fontSize: "12px", color: "var(--tx-ink-secondary)", flexWrap: "wrap" }}>
+        <div style={{ display: "flex", gap: "18px", fontSize: "12.5px", color: "var(--tx-ink-secondary)", flexWrap: "wrap" }}>
           <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
-            <span style={{ width: "10px", height: "10px", borderRadius: "2px", background: "var(--tx-error-soft)", borderBottom: "1.5px solid var(--tx-error)" }} />
+            <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: "var(--tx-error)" }} />
             High AI Signal (≥70%)
           </span>
           <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
-            <span style={{ width: "10px", height: "10px", borderRadius: "2px", background: "var(--tx-warning-soft)", borderBottom: "1.5px solid var(--tx-warning)" }} />
+            <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: "var(--tx-warning)" }} />
             Moderate AI Signal (50–69%)
           </span>
           <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
-            <span style={{ width: "10px", height: "10px", borderRadius: "2px", background: "var(--tx-success-soft)", borderBottom: "1.5px solid var(--tx-success)" }} />
+            <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: "var(--tx-success)" }} />
             Human-Leaning (≤35%)
           </span>
         </div>

@@ -71,25 +71,48 @@ export function App(): React.JSX.Element {
   };
 
   return (
-    <div className="tx-shell">
-      <header className="tx-header">
-        <div className="tx-brand">
-          <img
-            src="/logo.png"
-            alt="Textora"
-            width={34}
-            height={34}
-            style={{ borderRadius: "999px", objectFit: "cover" }}
-          />
-          <div>
-            <div style={{ fontSize: "15.5px", fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1.2 }}>
+    <div className="tx-page-wrap">
+      <svg
+        className="tx-hero-wave"
+        viewBox="0 0 800 460"
+        fill="none"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="txWaveGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#f56619" stopOpacity="0.16" />
+            <stop offset="100%" stopColor="#f56619" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M120 0 C260 120, 420 20, 800 180 L800 0 Z"
+          fill="url(#txWaveGrad)"
+        />
+        <path
+          d="M240 0 C380 180, 560 90, 800 280 L800 0 Z"
+          fill="url(#txWaveGrad)"
+        />
+      </svg>
+
+      <div className="tx-shell">
+        <header className="tx-header">
+          <div className="tx-brand">
+            <img
+              src="/logo.png"
+              alt="Textora"
+              width={34}
+              height={34}
+              style={{ borderRadius: "8px", objectFit: "cover" }}
+            />
+            <span style={{ fontSize: "18px", fontWeight: 700, letterSpacing: "-0.02em" }}>
               Textora
-            </div>
-            <div style={{ fontSize: "11.5px", color: "var(--tx-ink-secondary)" }}>
+            </span>
+            <span style={{ color: "var(--tx-border)" }}>|</span>
+            <span style={{ fontSize: "13px", color: "var(--tx-ink-secondary)" }}>
               Understand the Origin of Every Text.
-            </div>
+            </span>
           </div>
-        </div>
 
         <nav className="tx-nav-pill-bar" aria-label="Main navigation">
           {(
@@ -297,55 +320,44 @@ export function App(): React.JSX.Element {
               ) : result ? (
                 <ProbabilityGauge data={result} />
               ) : (
-                <div style={{ display: "flex", flexDirection: "column", gap: "18px", height: "100%" }}>
-                  <div
-                    className="tx-card tx-stagger-2"
-                    style={{
-                      flex: 1,
-                      display: "flex",
-                      flexDirection: "column",
-                      justifyContent: "space-between",
-                      gap: "16px",
-                    }}
-                  >
-                    <div style={{ fontSize: "15px", fontWeight: 600 }}>Detection Result</div>
-                    <div style={{ display: "flex", alignItems: "center", gap: "18px", padding: "10px 0" }}>
-                      <div
-                        style={{
-                          width: "100px",
-                          height: "100px",
-                          borderRadius: "50%",
-                          border: "9px solid var(--tx-surface-muted)",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          fontSize: "19px",
-                          fontWeight: 700,
-                          color: "var(--tx-ink-muted)",
-                          flexShrink: 0,
-                        }}
-                      >
-                        —
-                      </div>
-                      <div>
-                        <div style={{ fontSize: "16px", fontWeight: 600 }}>Ready to Analyze</div>
-                        <p style={{ margin: "6px 0 0", fontSize: "13px", color: "var(--tx-ink-secondary)", lineHeight: 1.5 }}>
-                          Submit at least 40 words or upload a document to inspect calibrated probabilities and sentence highlights.
-                        </p>
-                      </div>
+                <div
+                  className="tx-card tx-stagger-2"
+                  style={{
+                    height: "100%",
+                    display: "flex",
+                    flexDirection: "column",
+                    justifyContent: "space-between",
+                    gap: "18px",
+                  }}
+                >
+                  <div style={{ fontSize: "16px", fontWeight: 700 }}>Detection Result</div>
+                  <div style={{ display: "flex", alignItems: "center", gap: "20px", padding: "12px 0" }}>
+                    <div
+                      style={{
+                        width: "108px",
+                        height: "108px",
+                        borderRadius: "50%",
+                        border: "10px solid var(--tx-orange-soft)",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        fontSize: "20px",
+                        fontWeight: 700,
+                        color: "var(--tx-ink-muted)",
+                        flexShrink: 0,
+                      }}
+                    >
+                      —%
+                    </div>
+                    <div>
+                      <div style={{ fontSize: "18px", fontWeight: 700 }}>Ready to Analyze</div>
+                      <p style={{ margin: "6px 0 0", fontSize: "13px", color: "var(--tx-ink-secondary)", lineHeight: 1.5 }}>
+                        Paste text or upload a .docx, .pdf, or .txt file to view calibrated probabilities and sentence highlights.
+                      </p>
                     </div>
                   </div>
-
-                  <div className="tx-card-accent tx-stagger-3" style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-                    <div style={{ fontSize: "11.5px", fontWeight: 600, opacity: 0.9 }}>
-                      Methodology
-                    </div>
-                    <div style={{ fontSize: "16px", fontWeight: 700, lineHeight: 1.3 }}>
-                      Dual-signal verification with explicit uncertainty.
-                    </div>
-                    <div style={{ fontSize: "12.5px", opacity: 0.92 }}>
-                      Passages under 40 words or strong detector disagreements are marked uncertain rather than guessed.
-                    </div>
+                  <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", borderTop: "1px solid var(--tx-border)", paddingTop: "12px" }}>
+                    Passages under 40 words are marked uncertain rather than guessed.
                   </div>
                 </div>
               )}
@@ -418,6 +430,7 @@ export function App(): React.JSX.Element {
           </div>
         </main>
       )}
+      </div>
     </div>
   );
 }
