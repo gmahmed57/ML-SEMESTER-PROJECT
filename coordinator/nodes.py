@@ -154,7 +154,9 @@ def make_sentence_scoring(
     def sentence_scoring(state: DetectionState) -> dict[str, Any]:
         t0 = time.perf_counter()
         doc_p = state.get("decision", {}).get("p_ai")
-        if agent1 is None or agent2 is None or doc_p is None:
+        if doc_p is None:
+            doc_p = state.get("fusion", {}).get("p_ai", 0.5)
+        if agent1 is None or agent2 is None:
             ms = round((time.perf_counter() - t0) * 1000.0, 3)
             return {"sentences": [], "trace": [{"node": "sentence_scoring", "ms": ms}]}
         sents = score_sentences(

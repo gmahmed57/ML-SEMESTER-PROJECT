@@ -29,8 +29,8 @@ def route_after_guards(state: DetectionState) -> list[str] | str:
 
 def route_after_decision(state: DetectionState) -> str:
     include = bool(state.get("include_sentences", True))
-    has_score = state.get("decision", {}).get("p_ai") is not None
-    if include and has_score:
+    guard_ok = bool(state.get("guard", {}).get("ok", False))
+    if include and guard_ok:
         return "sentence_scoring"
     return "assemble_response"
 
