@@ -65,43 +65,47 @@ body {
   background: var(--tx-bg);
 }
 
-/* Dark Navy Sidebar */
+/* Dark Navy Floating Sidebar */
 .tx-sidebar {
-  width: 240px;
+  width: 248px;
   flex-shrink: 0;
   position: sticky;
-  top: 0;
-  height: 100vh;
+  top: 12px;
+  height: calc(100vh - 24px);
+  margin: 12px 0 12px 12px;
+  border-radius: 20px;
   background: var(--tx-navy);
-  border-right: 1px solid var(--tx-navy-border);
+  border: 1px solid var(--tx-navy-border);
+  box-shadow: 0 10px 30px rgba(17, 24, 39, 0.14);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 16px 12px;
+  padding: 18px 14px;
   transition: width 0.24s var(--tx-ease), padding 0.24s var(--tx-ease);
   overflow: hidden;
   z-index: 30;
 }
 
 .tx-sidebar.collapsed {
-  width: 68px;
-  padding: 16px 10px;
+  width: 74px;
+  padding: 18px 10px;
 }
 
 .tx-sidebar-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 4px 8px 16px;
-  border-bottom: 1px solid var(--tx-navy-border);
-  margin-bottom: 14px;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 2px 18px;
+  margin-bottom: 10px;
   min-height: 48px;
   color: #ffffff;
 }
 
 .tx-sidebar.collapsed .tx-sidebar-brand {
-  justify-content: center;
-  padding: 4px 0 16px;
+  flex-direction: column;
+  gap: 10px;
+  padding: 2px 0 14px;
 }
 
 .tx-brand-text {
@@ -111,27 +115,45 @@ body {
 }
 
 .tx-sidebar.collapsed .tx-brand-text {
-  opacity: 0;
-  width: 0;
-  pointer-events: none;
+  display: none;
+}
+
+.tx-sidebar-collapse-circle {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #cbd5e1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.tx-sidebar-collapse-circle:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
 }
 
 .tx-sidebar-nav {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
 }
 
 .tx-side-link {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   width: 100%;
-  height: 38px;
-  padding: 0 10px;
+  height: 42px;
+  padding: 0 14px;
   border: none;
-  border-radius: var(--tx-radius-sm);
+  border-radius: 999px;
   background: transparent;
   color: #9ca3af;
   font-family: var(--tx-font);
@@ -140,12 +162,15 @@ body {
   text-align: left;
   cursor: pointer;
   white-space: nowrap;
-  transition: background 0.14s ease, color 0.14s ease, transform 0.12s ease;
+  transition: background 0.14s ease, color 0.14s ease;
 }
 
 .tx-sidebar.collapsed .tx-side-link {
   justify-content: center;
   padding: 0;
+  width: 44px;
+  height: 44px;
+  margin: 0 auto;
 }
 
 .tx-side-link:hover {
@@ -158,24 +183,8 @@ body {
 }
 
 .tx-side-link.active {
-  background: rgba(80, 101, 232, 0.18);
   color: #ffffff;
   font-weight: 600;
-}
-
-.tx-side-link.active::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 7px;
-  bottom: 7px;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: var(--tx-accent);
-}
-
-.tx-sidebar.collapsed .tx-side-link.active::before {
-  display: none;
 }
 
 .tx-side-label {
@@ -330,12 +339,12 @@ body {
 .tx-editor-container {
   flex: 1;
   width: 100%;
-  max-width: 920px;
+  max-width: 1120px;
   margin: 0 auto;
-  padding: 28px 32px 44px;
+  padding: 28px 32px 48px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
 }
 
 .tx-editor-header {
@@ -383,11 +392,11 @@ body {
 .tx-doc-textarea {
   flex: 1;
   width: 100%;
-  min-height: 360px;
-  padding: 26px 30px;
+  min-height: 320px;
+  padding: 24px 28px;
   border: none;
   outline: none;
-  resize: vertical;
+  resize: none;
   background: transparent;
   color: var(--tx-ink);
   font-family: var(--tx-font);
@@ -665,6 +674,9 @@ body {
     top: 0;
     left: 0;
     bottom: 0;
+    height: 100vh;
+    margin: 0;
+    border-radius: 0 20px 20px 0;
     z-index: 50;
     transform: translateX(-100%);
     transition: transform 0.22s var(--tx-ease);
@@ -675,10 +687,10 @@ body {
     box-shadow: 4px 0 24px rgba(17, 24, 39, 0.25);
   }
   .tx-sidebar.collapsed {
-    width: 240px;
-    padding: 16px 12px;
+    width: 248px;
+    padding: 18px 14px;
   }
-  .tx-collapse-btn {
+  .tx-sidebar-collapse-circle {
     display: none;
   }
   .tx-mobile-bar {

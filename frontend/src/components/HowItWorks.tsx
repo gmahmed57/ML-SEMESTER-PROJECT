@@ -1,6 +1,9 @@
+import { motion } from "framer-motion";
 import React, { useState } from "react";
 
 type SectionKey = "agent1" | "agent2" | "coordinator";
+
+const EASE = [0.22, 1, 0.36, 1] as const;
 
 function ConfusionGrid({
   tn,
@@ -15,7 +18,7 @@ function ConfusionGrid({
 }): React.JSX.Element {
   return (
     <div className="tx-table-wrap">
-      <table className="tx-table" style={{ maxWidth: "440px" }}>
+      <table className="tx-table">
         <thead>
           <tr>
             <th>Actual / Predicted</th>
@@ -52,247 +55,331 @@ export function HowItWorks(): React.JSX.Element {
   const [active, setActive] = useState<SectionKey>("agent1");
 
   return (
-    <main className="tx-subpage tx-page-enter">
-      <div>
-        <h1 style={{ margin: 0, fontSize: "24px", fontWeight: 700, letterSpacing: "-0.02em" }}>
-          How It Works
-        </h1>
-        <p style={{ margin: "6px 0 0", fontSize: "14px", color: "var(--tx-ink-secondary)" }}>
-          Explore the two independently trained machine-learning models and the deterministic LangGraph coordinator.
-        </p>
-      </div>
+    <motion.main
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.28, ease: EASE }}
+      className="tx-subpage"
+    >
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: "14px" }}>
+        <div>
+          <h1 style={{ margin: 0, fontSize: "24px", fontWeight: 700, letterSpacing: "-0.02em" }}>
+            How It Works
+          </h1>
+          <p style={{ margin: "6px 0 0", fontSize: "14px", color: "var(--tx-ink-secondary)" }}>
+            Inspect both trained ML detection models and the deterministic LangGraph coordinator.
+          </p>
+        </div>
 
-      {/* Interactive Selector */}
-      <div className="tx-segmented" role="tablist" aria-label="Architecture components" style={{ alignSelf: "flex-start" }}>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={active === "agent1"}
-          className={active === "agent1" ? "active" : ""}
-          onClick={() => setActive("agent1")}
-        >
-          Agent 1 — Stylometric SVM
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={active === "agent2"}
-          className={active === "agent2" ? "active" : ""}
-          onClick={() => setActive("agent2")}
-        >
-          Agent 2 — TF-IDF LinearSVC
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={active === "coordinator"}
-          className={active === "coordinator" ? "active" : ""}
-          onClick={() => setActive("coordinator")}
-        >
-          Coordinator — LangGraph
-        </button>
+        <div className="tx-segmented" role="tablist" aria-label="Architecture components">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={active === "agent1"}
+            className={active === "agent1" ? "active" : ""}
+            onClick={() => setActive("agent1")}
+          >
+            Agent 1 — Stylometric SVM
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={active === "agent2"}
+            className={active === "agent2" ? "active" : ""}
+            onClick={() => setActive("agent2")}
+          >
+            Agent 2 — TF-IDF LinearSVC
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={active === "coordinator"}
+            className={active === "coordinator" ? "active" : ""}
+            onClick={() => setActive("coordinator")}
+          >
+            Coordinator — LangGraph
+          </button>
+        </div>
       </div>
 
       {active === "agent1" && (
-        <section className="tx-card tx-page-enter" style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "12px", borderBottom: "1px solid var(--tx-border)", paddingBottom: "14px" }}>
-            <div>
-              <h2 style={{ margin: 0, fontSize: "18px", fontWeight: 700 }}>
-                Agent 1 — Stylometric SVM
-              </h2>
-              <p style={{ margin: "6px 0 0", fontSize: "13.5px", color: "var(--tx-ink-secondary)", maxWidth: "680px", lineHeight: 1.6 }}>
-                Evaluates structural and stylistic characteristics rather than relying only on individual words. Trained on the <strong>DAIGT V2</strong> dataset using an <strong>RBF-kernel Support Vector Machine</strong> with probability calibration.
-              </p>
-            </div>
-            <div style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", textAlign: "right" }}>
-              <div>Algorithm: <strong style={{ color: "var(--tx-ink)" }}>RBF-kernel SVM</strong></div>
-              <div>Primary dataset: <strong style={{ color: "var(--tx-ink)" }}>DAIGT V2</strong></div>
-            </div>
+        <motion.div
+          key="agent1"
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.22, ease: EASE }}
+          style={{ display: "flex", flexDirection: "column", gap: "20px" }}
+        >
+          {/* Row 1: 4-Column KPI Strip */}
+          <div className="tx-kpi-grid">
+            <section className="tx-card">
+              <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)", fontWeight: 500 }}>ROC-AUC (DAIGT V2)</div>
+              <div style={{ fontSize: "28px", fontWeight: 700, marginTop: "6px", color: "var(--tx-accent)", fontVariantNumeric: "tabular-nums" }}>98.80%</div>
+              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "4px" }}>RBF-kernel SVM</div>
+            </section>
+            <section className="tx-card">
+              <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)", fontWeight: 500 }}>Precision / Recall</div>
+              <div style={{ fontSize: "28px", fontWeight: 700, marginTop: "6px", fontVariantNumeric: "tabular-nums" }}>93.3% / 93.8%</div>
+              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "4px" }}>F1-score 93.55%</div>
+            </section>
+            <section className="tx-card">
+              <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)", fontWeight: 500 }}>Human FPR</div>
+              <div style={{ fontSize: "28px", fontWeight: 700, marginTop: "6px", color: "var(--tx-teal)", fontVariantNumeric: "tabular-nums" }}>4.27%</div>
+              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "4px" }}>117 of 2,737 human texts</div>
+            </section>
+            <section className="tx-card">
+              <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)", fontWeight: 500 }}>Test Samples</div>
+              <div style={{ fontSize: "28px", fontWeight: 700, marginTop: "6px", fontVariantNumeric: "tabular-nums" }}>4,486</div>
+              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "4px" }}>Locked DAIGT V2 split</div>
+            </section>
           </div>
 
-          <div className="tx-grid-2">
-            <div>
-              <h3 style={{ margin: "0 0 10px", fontSize: "14px", fontWeight: 600 }}>
-                Extracted Stylometric Features
-              </h3>
-              <ul style={{ margin: 0, paddingLeft: "18px", fontSize: "13.5px", color: "var(--tx-ink-secondary)", lineHeight: 1.75 }}>
-                <li>Average sentence length &amp; sentence-length variation (burstiness)</li>
-                <li>Vocabulary diversity (type-token ratio, root TTR, hapax legomena)</li>
-                <li>Average word length &amp; character-level proportions</li>
-                <li>Punctuation patterns (commas, semicolons, dashes, quotes)</li>
-                <li>Function-word ratios &amp; readability indices (Flesch Reading Ease / Grade)</li>
-              </ul>
-            </div>
-
-            <div>
-              <h3 style={{ margin: "0 0 10px", fontSize: "14px", fontWeight: 600 }}>
-                Primary Test Results (DAIGT V2, n = 4,486)
-              </h3>
-              <div className="tx-grid-3" style={{ gap: "10px" }}>
-                {[
-                  ["Test samples", "4,486"],
-                  ["Precision", "93.34%"],
-                  ["Recall", "93.77%"],
-                  ["F1-score", "93.55%"],
-                  ["ROC-AUC", "98.80%"],
-                  ["Human FPR", "4.27%"],
-                ].map(([label, value]) => (
-                  <div key={label} style={{ padding: "10px 12px", background: "var(--tx-bg)", borderRadius: "var(--tx-radius-sm)", border: "1px solid var(--tx-border)" }}>
-                    <div style={{ fontSize: "11.5px", color: "var(--tx-ink-muted)" }}>{label}</div>
-                    <div style={{ fontSize: "16px", fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>{value}</div>
-                  </div>
-                ))}
+          {/* Row 2: 2-Column Main Analytics Bento */}
+          <div className="tx-bento-main">
+            <section className="tx-card" style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+              <div>
+                <h2 style={{ margin: 0, fontSize: "16px", fontWeight: 600 }}>Primary Test Confusion Matrix (DAIGT V2)</h2>
+                <p style={{ margin: "3px 0 0", fontSize: "12.5px", color: "var(--tx-ink-muted)" }}>
+                  Evaluates structural and stylistic characteristics rather than relying only on individual words.
+                </p>
               </div>
-            </div>
+              <ConfusionGrid tn={2620} fp={117} fn={109} tp={1640} />
+            </section>
+
+            <section
+              style={{
+                background: "var(--tx-accent)",
+                color: "#ffffff",
+                borderRadius: "var(--tx-radius-md)",
+                padding: "22px",
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "space-between",
+                gap: "16px",
+              }}
+            >
+              <div>
+                <div style={{ fontSize: "11.5px", fontWeight: 600, letterSpacing: "0.05em", textTransform: "uppercase", opacity: 0.85 }}>
+                  Agent 1 — Stylometric SVM
+                </div>
+                <div style={{ fontSize: "22px", fontWeight: 700, marginTop: "6px" }}>Writing Rhythm &amp; Style</div>
+                <p style={{ margin: "8px 0 0", fontSize: "13px", lineHeight: 1.55, opacity: 0.94 }}>
+                  Measures sentence-length variation, vocabulary richness, punctuation cadence, function-word ratios, and readability metrics.
+                </p>
+              </div>
+              <div style={{ background: "rgba(17, 24, 39, 0.18)", borderRadius: "var(--tx-radius-sm)", padding: "12px 14px", fontSize: "12.5px", display: "flex", flexDirection: "column", gap: "6px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between" }}><span style={{ opacity: 0.9 }}>Precision</span><strong>93.34%</strong></div>
+                <div style={{ display: "flex", justifyContent: "space-between" }}><span style={{ opacity: 0.9 }}>Recall</span><strong>93.77%</strong></div>
+                <div style={{ display: "flex", justifyContent: "space-between" }}><span style={{ opacity: 0.9 }}>F1-Score</span><strong>93.55%</strong></div>
+              </div>
+            </section>
           </div>
 
-          <div style={{ borderTop: "1px solid var(--tx-border)", paddingTop: "16px" }}>
-            <h3 style={{ margin: "0 0 10px", fontSize: "14px", fontWeight: 600 }}>
-              Primary Test Confusion Matrix (DAIGT V2)
-            </h3>
-            <ConfusionGrid tn={2620} fp={117} fn={109} tp={1640} />
-          </div>
-        </section>
+          <section className="tx-card">
+            <h3 style={{ margin: "0 0 10px", fontSize: "15px", fontWeight: 600 }}>Stylometric Feature Groups</h3>
+            <ul style={{ margin: 0, paddingLeft: "18px", fontSize: "13.5px", color: "var(--tx-ink-secondary)", lineHeight: 1.75 }}>
+              <li>Average sentence length &amp; sentence-length variation (burstiness)</li>
+              <li>Vocabulary diversity (type-token ratio, root TTR, hapax legomena ratio)</li>
+              <li>Average word length &amp; uppercase/digit ratios</li>
+              <li>Punctuation patterns (commas, semicolons, colons, dashes, quotes)</li>
+              <li>Function-word ratios &amp; readability indices (Flesch Reading Ease / Grade)</li>
+            </ul>
+          </section>
+        </motion.div>
       )}
 
       {active === "agent2" && (
-        <section className="tx-card tx-page-enter" style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "12px", borderBottom: "1px solid var(--tx-border)", paddingBottom: "14px" }}>
-            <div>
-              <h2 style={{ margin: 0, fontSize: "18px", fontWeight: 700 }}>
-                Agent 2 — TF-IDF Calibrated LinearSVC
-              </h2>
-              <p style={{ margin: "6px 0 0", fontSize: "13.5px", color: "var(--tx-ink-secondary)", maxWidth: "680px", lineHeight: 1.6 }}>
-                Examines word and character patterns and their statistical distributions across prose. Trained on the <strong>HC3</strong> dataset using a <strong>Calibrated LinearSVC</strong> over combined word and character TF-IDF features.
-              </p>
-            </div>
-            <div style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", textAlign: "right" }}>
-              <div>Algorithm: <strong style={{ color: "var(--tx-ink)" }}>Calibrated LinearSVC</strong></div>
-              <div>Primary dataset: <strong style={{ color: "var(--tx-ink)" }}>HC3</strong></div>
-            </div>
+        <motion.div
+          key="agent2"
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.22, ease: EASE }}
+          style={{ display: "flex", flexDirection: "column", gap: "20px" }}
+        >
+          {/* Row 1: 4-Column KPI Strip */}
+          <div className="tx-kpi-grid">
+            <section className="tx-card">
+              <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)", fontWeight: 500 }}>ROC-AUC (HC3)</div>
+              <div style={{ fontSize: "28px", fontWeight: 700, marginTop: "6px", color: "var(--tx-accent)", fontVariantNumeric: "tabular-nums" }}>99.95%</div>
+              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "4px" }}>Calibrated LinearSVC</div>
+            </section>
+            <section className="tx-card">
+              <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)", fontWeight: 500 }}>Precision / Recall</div>
+              <div style={{ fontSize: "28px", fontWeight: 700, marginTop: "6px", fontVariantNumeric: "tabular-nums" }}>99.2% / 99.5%</div>
+              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "4px" }}>F1-score 99.38%</div>
+            </section>
+            <section className="tx-card">
+              <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)", fontWeight: 500 }}>Human FPR</div>
+              <div style={{ fontSize: "28px", fontWeight: 700, marginTop: "6px", color: "var(--tx-teal)", fontVariantNumeric: "tabular-nums" }}>0.51%</div>
+              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "4px" }}>20 of 3,903 human texts</div>
+            </section>
+            <section className="tx-card">
+              <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)", fontWeight: 500 }}>Vocabulary Size</div>
+              <div style={{ fontSize: "28px", fontWeight: 700, marginTop: "6px", fontVariantNumeric: "tabular-nums" }}>60,000</div>
+              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "4px" }}>6,500 HC3 test samples</div>
+            </section>
           </div>
 
-          <div className="tx-grid-2">
-            <div>
-              <h3 style={{ margin: "0 0 10px", fontSize: "14px", fontWeight: 600 }}>
-                Vectorization &amp; Pattern Scope
-              </h3>
-              <ul style={{ margin: 0, paddingLeft: "18px", fontSize: "13.5px", color: "var(--tx-ink-secondary)", lineHeight: 1.75 }}>
-                <li>Word TF-IDF n-grams: <strong>1–3</strong> (captures formulaic transitions and phrasing)</li>
-                <li>Character TF-IDF n-grams: <strong>3–5</strong> (captures subword and morphological cues)</li>
-                <li>Vocabulary size: <strong>60,000</strong> features</li>
-                <li>Platt / isotonic calibration for well-scaled probability outputs</li>
-                <li>Exposes top contributing n-gram terms for transparent review</li>
-              </ul>
-            </div>
-
-            <div>
-              <h3 style={{ margin: "0 0 10px", fontSize: "14px", fontWeight: 600 }}>
-                Primary Test Results (HC3, n = 6,500)
-              </h3>
-              <div className="tx-grid-3" style={{ gap: "10px" }}>
-                {[
-                  ["Test samples", "6,500"],
-                  ["Precision", "99.23%"],
-                  ["Recall", "99.54%"],
-                  ["F1-score", "99.38%"],
-                  ["ROC-AUC", "99.95%"],
-                  ["Human FPR", "0.51%"],
-                ].map(([label, value]) => (
-                  <div key={label} style={{ padding: "10px 12px", background: "var(--tx-bg)", borderRadius: "var(--tx-radius-sm)", border: "1px solid var(--tx-border)" }}>
-                    <div style={{ fontSize: "11.5px", color: "var(--tx-ink-muted)" }}>{label}</div>
-                    <div style={{ fontSize: "16px", fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>{value}</div>
-                  </div>
-                ))}
+          {/* Row 2: 2-Column Main Analytics Bento */}
+          <div className="tx-bento-main">
+            <section className="tx-card" style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+              <div>
+                <h2 style={{ margin: 0, fontSize: "16px", fontWeight: 600 }}>Primary Test Confusion Matrix (HC3)</h2>
+                <p style={{ margin: "3px 0 0", fontSize: "12.5px", color: "var(--tx-ink-muted)" }}>
+                  Examines word and character TF-IDF n-gram statistical distributions.
+                </p>
               </div>
-            </div>
+              <ConfusionGrid tn={3883} fp={20} fn={12} tp={2585} />
+            </section>
+
+            <section
+              style={{
+                background: "var(--tx-accent)",
+                color: "#ffffff",
+                borderRadius: "var(--tx-radius-md)",
+                padding: "22px",
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "space-between",
+                gap: "16px",
+              }}
+            >
+              <div>
+                <div style={{ fontSize: "11.5px", fontWeight: 600, letterSpacing: "0.05em", textTransform: "uppercase", opacity: 0.85 }}>
+                  Agent 2 — TF-IDF LinearSVC
+                </div>
+                <div style={{ fontSize: "22px", fontWeight: 700, marginTop: "6px" }}>Word &amp; Character N-Grams</div>
+                <p style={{ margin: "8px 0 0", fontSize: "13px", lineHeight: 1.55, opacity: 0.94 }}>
+                  Combines word 1–3 n-grams and character 3–5 n-grams across a 60,000-term vocabulary to detect formulaic transitions.
+                </p>
+              </div>
+              <div style={{ background: "rgba(17, 24, 39, 0.18)", borderRadius: "var(--tx-radius-sm)", padding: "12px 14px", fontSize: "12.5px", display: "flex", flexDirection: "column", gap: "6px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between" }}><span style={{ opacity: 0.9 }}>Precision</span><strong>99.23%</strong></div>
+                <div style={{ display: "flex", justifyContent: "space-between" }}><span style={{ opacity: 0.9 }}>Recall</span><strong>99.54%</strong></div>
+                <div style={{ display: "flex", justifyContent: "space-between" }}><span style={{ opacity: 0.9 }}>F1-Score</span><strong>99.38%</strong></div>
+              </div>
+            </section>
           </div>
 
-          <div style={{ borderTop: "1px solid var(--tx-border)", paddingTop: "16px" }}>
-            <h3 style={{ margin: "0 0 10px", fontSize: "14px", fontWeight: 600 }}>
-              Primary Test Confusion Matrix (HC3)
-            </h3>
-            <ConfusionGrid tn={3883} fp={20} fn={12} tp={2585} />
-          </div>
-        </section>
+          <section className="tx-card">
+            <h3 style={{ margin: "0 0 10px", fontSize: "15px", fontWeight: 600 }}>Vectorization &amp; Pattern Scope</h3>
+            <ul style={{ margin: 0, paddingLeft: "18px", fontSize: "13.5px", color: "var(--tx-ink-secondary)", lineHeight: 1.75 }}>
+              <li>Word TF-IDF n-grams: <strong>1–3</strong> (captures formulaic multi-word phrasing)</li>
+              <li>Character TF-IDF n-grams: <strong>3–5</strong> (captures subword and morphological habits)</li>
+              <li>Vocabulary cap: <strong>60,000</strong> features with calibrated probability outputs</li>
+              <li>Surfaces top contributing n-grams for sentence and document explanations</li>
+            </ul>
+          </section>
+        </motion.div>
       )}
 
       {active === "coordinator" && (
-        <section className="tx-card tx-page-enter" style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-          <div style={{ borderBottom: "1px solid var(--tx-border)", paddingBottom: "14px" }}>
-            <h2 style={{ margin: 0, fontSize: "18px", fontWeight: 700 }}>
-              Coordinator — LangGraph Orchestration
-            </h2>
-            <p style={{ margin: "6px 0 0", fontSize: "13.5px", color: "var(--tx-ink-secondary)", maxWidth: "740px", lineHeight: 1.6 }}>
-              LangGraph serves strictly as a <strong>deterministic orchestration and decision layer</strong> — not a third ML model or external LLM. Both independent agents run on the normalized passage, and their calibrated probabilities are combined through frozen decision rules.
-            </p>
+        <motion.div
+          key="coordinator"
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.22, ease: EASE }}
+          style={{ display: "flex", flexDirection: "column", gap: "20px" }}
+        >
+          {/* Row 1: 4-Column KPI Strip */}
+          <div className="tx-kpi-grid">
+            <section className="tx-card">
+              <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)", fontWeight: 500 }}>Combined ROC-AUC</div>
+              <div style={{ fontSize: "28px", fontWeight: 700, marginTop: "6px", color: "var(--tx-accent)", fontVariantNumeric: "tabular-nums" }}>98.69%</div>
+              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "4px" }}>Across 10,986 test samples</div>
+            </section>
+            <section className="tx-card">
+              <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)", fontWeight: 500 }}>Combined Human FPR</div>
+              <div style={{ fontSize: "28px", fontWeight: 700, marginTop: "6px", color: "var(--tx-teal)", fontVariantNumeric: "tabular-nums" }}>1.28%</div>
+              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "4px" }}>With uncertain abstinence</div>
+            </section>
+            <section className="tx-card">
+              <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)", fontWeight: 500 }}>Decision Thresholds</div>
+              <div style={{ fontSize: "28px", fontWeight: 700, marginTop: "6px", fontVariantNumeric: "tabular-nums" }}>0.10 / 0.90</div>
+              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "4px" }}>Human ≤10% · AI ≥90%</div>
+            </section>
+            <section className="tx-card">
+              <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)", fontWeight: 500 }}>Orchestration Layer</div>
+              <div style={{ fontSize: "28px", fontWeight: 700, marginTop: "6px" }}>LangGraph</div>
+              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "4px" }}>Deterministic — no LLMs</div>
+            </section>
           </div>
 
-          {/* Flow Diagram */}
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: "12px" }}>
-            {[
-              {
-                step: "1. Input Guard",
-                detail: "Normalizes text and checks length. Passages under 40 words are routed directly to Uncertain.",
-              },
-              {
-                step: "2. Parallel Agents",
-                detail: "Agent 1 (Stylometric SVM) and Agent 2 (TF-IDF LinearSVC) score the passage independently.",
-              },
-              {
-                step: "3. Weighted Fusion",
-                detail: "Combines calibrated probabilities using frozen logistic weights (w1 = 0.5441, w2 = 0.4515, intercept = -0.8703).",
-              },
-              {
-                step: "4. Decision & Agreement",
-                detail: "Applies final thresholds (≥ 0.90 AI-Leaning, ≤ 0.10 Human-Leaning) and checks inter-model agreement.",
-              },
-            ].map((node) => (
-              <div
-                key={node.step}
-                style={{
-                  padding: "14px",
-                  background: "var(--tx-bg)",
-                  borderRadius: "var(--tx-radius-md)",
-                  border: "1px solid var(--tx-border)",
-                  borderTop: "3px solid var(--tx-accent)",
-                }}
-              >
-                <div style={{ fontSize: "13.5px", fontWeight: 700, color: "var(--tx-ink)", marginBottom: "6px" }}>
-                  {node.step}
-                </div>
-                <div style={{ fontSize: "12.5px", color: "var(--tx-ink-secondary)", lineHeight: 1.55 }}>
-                  {node.detail}
-                </div>
+          {/* Row 2: 2-Column Main Analytics Bento */}
+          <div className="tx-bento-main">
+            <section className="tx-card" style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+              <div>
+                <h2 style={{ margin: 0, fontSize: "16px", fontWeight: 600 }}>LangGraph Decision Workflow</h2>
+                <p style={{ margin: "3px 0 0", fontSize: "12.5px", color: "var(--tx-ink-muted)" }}>
+                  LangGraph is the orchestration and decision layer (not a third ML model).
+                </p>
               </div>
-            ))}
-          </div>
+              <div className="tx-grid-2">
+                {[
+                  {
+                    step: "1. Input & Length Guard",
+                    detail: "Normalizes text and checks length. Passages under 40 words are routed directly to Uncertain.",
+                  },
+                  {
+                    step: "2. Independent Agent Scoring",
+                    detail: "Runs Agent 1 (Stylometric SVM) and Agent 2 (TF-IDF LinearSVC) without touching raw files externally.",
+                  },
+                  {
+                    step: "3. Weighted Probability Fusion",
+                    detail: "Applies frozen logistic fusion weights (w1 = 0.5441, w2 = 0.4515, intercept = -0.8703).",
+                  },
+                  {
+                    step: "4. Agreement & Abstention",
+                    detail: "Evaluates inter-model delta and abstains as Uncertain when signals fall between 10% and 90% or conflict strongly.",
+                  },
+                ].map((node) => (
+                  <div
+                    key={node.step}
+                    style={{
+                      padding: "14px",
+                      background: "var(--tx-bg)",
+                      borderRadius: "var(--tx-radius-sm)",
+                      border: "1px solid var(--tx-border)",
+                      borderTop: "3px solid var(--tx-accent)",
+                    }}
+                  >
+                    <div style={{ fontSize: "13.5px", fontWeight: 700, marginBottom: "5px" }}>{node.step}</div>
+                    <div style={{ fontSize: "12.5px", color: "var(--tx-ink-secondary)", lineHeight: 1.5 }}>{node.detail}</div>
+                  </div>
+                ))}
+              </div>
+            </section>
 
-          <div className="tx-grid-2" style={{ borderTop: "1px solid var(--tx-border)", paddingTop: "16px" }}>
-            <div>
-              <h3 style={{ margin: "0 0 8px", fontSize: "14px", fontWeight: 600 }}>
-                Agreement &amp; Decision Thresholds
-              </h3>
-              <ul style={{ margin: 0, paddingLeft: "18px", fontSize: "13.5px", color: "var(--tx-ink-secondary)", lineHeight: 1.7 }}>
-                <li><strong>AI-Leaning:</strong> Combined probability ≥ <strong>90.0%</strong></li>
-                <li><strong>Human-Leaning:</strong> Combined probability ≤ <strong>10.0%</strong></li>
-                <li><strong>Agreement bands:</strong> Full agreement, partial agreement (delta ≥ 79.09 pp), or disagreement (delta ≥ 98.36 pp)</li>
-              </ul>
-            </div>
-
-            <div>
-              <h3 style={{ margin: "0 0 8px", fontSize: 14, fontWeight: 600 }}>
-                Why Uncertain Results Occur
-              </h3>
-              <ul style={{ margin: 0, paddingLeft: "18px", fontSize: "13.5px", color: "var(--tx-ink-secondary)", lineHeight: 1.7 }}>
-                <li>Passage is shorter than the 40-word minimum for reliable statistics.</li>
-                <li>Combined probability falls in the middle band (between 10% and 90%).</li>
-                <li>The two independent agents disagree strongly on the same text.</li>
-              </ul>
-            </div>
+            <section
+              style={{
+                background: "var(--tx-accent)",
+                color: "#ffffff",
+                borderRadius: "var(--tx-radius-md)",
+                padding: "22px",
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "space-between",
+                gap: "16px",
+              }}
+            >
+              <div>
+                <div style={{ fontSize: "11.5px", fontWeight: 600, letterSpacing: "0.05em", textTransform: "uppercase", opacity: 0.85 }}>
+                  Why Uncertain Happens
+                </div>
+                <div style={{ fontSize: "22px", fontWeight: 700, marginTop: "6px" }}>Designed Abstention</div>
+                <p style={{ margin: "8px 0 0", fontSize: "13px", lineHeight: 1.55, opacity: 0.94 }}>
+                  When passages are short (&lt; 40 words), borderline (10%–90%), or trigger disagreement between style and n-gram models, Textora avoids forcing a false verdict.
+                </p>
+              </div>
+              <div style={{ background: "rgba(17, 24, 39, 0.18)", borderRadius: "var(--tx-radius-sm)", padding: "12px 14px", fontSize: "12.5px", display: "flex", flexDirection: "column", gap: "6px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between" }}><span style={{ opacity: 0.9 }}>AI Threshold</span><strong>≥ 90.0%</strong></div>
+                <div style={{ display: "flex", justifyContent: "space-between" }}><span style={{ opacity: 0.9 }}>Human Threshold</span><strong>≤ 10.0%</strong></div>
+                <div style={{ display: "flex", justifyContent: "space-between" }}><span style={{ opacity: 0.9 }}>Combined ROC-AUC</span><strong>98.69%</strong></div>
+              </div>
+            </section>
           </div>
-        </section>
+        </motion.div>
       )}
-    </main>
+    </motion.main>
   );
 }

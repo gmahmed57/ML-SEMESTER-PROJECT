@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { ArrowLeft, Check, FileDown } from "lucide-react";
 import React, { useState } from "react";
 import type { AnalyzeResponse, SentenceHighlight } from "../types/api";
-import { downloadAssessmentPdf } from "../utils/pdfReport";
+import { downloadAssessmentPdf, type SentenceFilter } from "../utils/pdfReport";
 import { AgentComparisonCard } from "./AgentComparisonCard";
 import { HighlightedDocument } from "./HighlightedDocument";
 
@@ -24,6 +24,7 @@ export function ResultsReport({
   onBackToEditor,
 }: ResultsReportProps): React.JSX.Element {
   const [downloaded, setDownloaded] = useState(false);
+  const [sentenceFilter, setSentenceFilter] = useState<SentenceFilter>("all");
 
   const pct = data.percent_ai;
   const humanPct = pct !== null ? 100 - pct : null;
@@ -60,8 +61,8 @@ export function ResultsReport({
       ? `${(data.agents.ngram.p_ai * 100).toFixed(1)}%`
       : "N/A";
 
-  const handleDownloadPdf = () => {
-    downloadAssessmentPdf(data, filename);
+  const handleDownloadPdf = async () => {
+    await downloadAssessmentPdf(data, filename, sentenceFilter);
     setDownloaded(true);
     window.setTimeout(() => setDownloaded(false), 2200);
   };
@@ -99,7 +100,7 @@ export function ResultsReport({
         <button
           type="button"
           className="tx-btn-primary"
-          onClick={handleDownloadPdf}
+          onClick={() => void handleDownloadPdf()}
         >
           {downloaded ? <Check size={15} /> : <FileDown size={15} />}
           {downloaded ? "PDF Downloaded" : "Download PDF Report"}
@@ -324,7 +325,7 @@ export function ResultsReport({
 
           <button
             type="button"
-            onClick={handleDownloadPdf}
+            onClick={() => void handleDownloadPdf()}
             style={{
               display: "inline-flex",
               alignItems: "center",
@@ -353,6 +354,8 @@ export function ResultsReport({
         <HighlightedDocument
           sentences={data.sentences}
           selectedIndex={selectedSentence?.index ?? null}
+          filter={sentenceFilter}
+          onFilterChange={setSentenceFilter}
           onSelect={onSelectSentence}
         />
 

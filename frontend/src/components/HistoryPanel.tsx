@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import { RefreshCw, Search, Trash2 } from "lucide-react";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { clearHistory, fetchHistory } from "../api/client";
@@ -5,12 +6,14 @@ import type { HistoryItem } from "../types/api";
 
 type VerdictFilter = "all" | "ai_generated" | "human_written" | "uncertain";
 
+const EASE = [0.22, 1, 0.36, 1] as const;
+
 function formatVerdict(verdict: string): { label: string; color: string } {
   if (verdict === "ai_generated") {
     return { label: "AI-Leaning", color: "var(--tx-error)" };
   }
   if (verdict === "human_written") {
-    return { label: "Human-Leaning", color: "var(--tx-success)" };
+    return { label: "Human-Leaning", color: "var(--tx-teal)" };
   }
   return { label: "Uncertain", color: "var(--tx-warning)" };
 }
@@ -76,55 +79,216 @@ export function HistoryPanel(): React.JSX.Element {
     });
   }, [items, query, filter]);
 
-  const counts = useMemo(() => {
+  const stats = useMemo(() => {
     let ai = 0;
     let human = 0;
     let uncertain = 0;
+    let wordsTotal = 0;
     for (const item of items) {
+      wordsTotal += item.n_words;
       if (item.verdict === "ai_generated") ai += 1;
       else if (item.verdict === "human_written") human += 1;
       else uncertain += 1;
     }
-    return { total: items.length, ai, human, uncertain };
+    return { total: items.length, ai, human, uncertain, wordsTotal };
   }, [items]);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
-      {/* Summary Row */}
-      <div className="tx-grid-3">
-        <section className="tx-card tx-stagger-1">
-          <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>Saved Scans</div>
-          <div style={{ fontSize: "28px", fontWeight: 700, marginTop: "4px", fontVariantNumeric: "tabular-nums" }}>
-            {counts.total}
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.28, ease: EASE }}
+      style={{ display: "flex", flexDirection: "column", gap: "20px" }}
+    >
+      {/* Row 1: 4-Column KPI Strip */}
+      <div className="tx-kpi-grid">
+        <section className="tx-card">
+          <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)", fontWeight: 500 }}>
+            Saved Scans
           </div>
-          <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "2px" }}>
-            Stored locally in SQLite (hashes &amp; previews only)
+          <div style={{ fontSize: "28px", fontWeight: 700, marginTop: "6px", fontVariantNumeric: "tabular-nums" }}>
+            {stats.total}
           </div>
-        </section>
-
-        <section className="tx-card tx-stagger-2">
-          <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>AI-Leaning / Human-Leaning</div>
-          <div style={{ fontSize: "28px", fontWeight: 700, marginTop: "4px", fontVariantNumeric: "tabular-nums" }}>
-            {counts.ai} / {counts.human}
-          </div>
-          <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "2px" }}>
-            Calibrated predictions across saved scans
+          <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "4px" }}>
+            Stored locally in SQLite
           </div>
         </section>
 
-        <section className="tx-card tx-stagger-3">
-          <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>Uncertain</div>
-          <div style={{ fontSize: "28px", fontWeight: 700, marginTop: "4px", fontVariantNumeric: "tabular-nums" }}>
-            {counts.uncertain}
+        <section className="tx-card">
+          <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)", fontWeight: 500 }}>
+            AI-Leaning
           </div>
-          <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "2px" }}>
-            Short passages or model disagreement
+          <div style={{ fontSize: "28px", fontWeight: 700, marginTop: "6px", color: "var(--tx-error)", fontVariantNumeric: "tabular-nums" }}>
+            {stats.ai}
+          </div>
+          <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "4px" }}>
+            Above 90% threshold
+          </div>
+        </section>
+
+        <section className="tx-card">
+          <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)", fontWeight: 500 }}>
+            Human-Leaning
+          </div>
+          <div style={{ fontSize: "28px", fontWeight: 700, marginTop: "6px", color: "var(--tx-teal)", fontVariantNumeric: "tabular-nums" }}>
+            {stats.human}
+          </div>
+          <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "4px" }}>
+            Below 10% threshold
+          </div>
+        </section>
+
+        <section className="tx-card">
+          <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)", fontWeight: 500 }}>
+            Uncertain / Mixed
+          </div>
+          <div style={{ fontSize: "28px", fontWeight: 700, marginTop: "6px", color: "var(--tx-warning)", fontVariantNumeric: "tabular-nums" }}>
+            {stats.uncertain}
+          </div>
+          <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "4px", fontVariantNumeric: "tabular-nums" }}>
+            {stats.wordsTotal.toLocaleString()} total words scanned
           </div>
         </section>
       </div>
 
-      {/* Controls & Table */}
-      <section className="tx-card tx-stagger-2" style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+      {/* Row 2: 2-Column Main Analytics Bento */}
+      <div className="tx-bento-main">
+        <section className="tx-card" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: "16px" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "10px", flexWrap: "wrap" }}>
+            <div>
+              <h2 style={{ margin: 0, fontSize: "15.5px", fontWeight: 600 }}>
+                Recent Scan Probabilities
+              </h2>
+              <p style={{ margin: "3px 0 0", fontSize: "12.5px", color: "var(--tx-ink-muted)" }}>
+                AI-like score across your most recent 24 local scans.
+              </p>
+            </div>
+            <span style={{ fontSize: "12px", color: "var(--tx-ink-muted)", fontVariantNumeric: "tabular-nums" }}>
+              {Math.min(items.length, 24)} shown
+            </span>
+          </div>
+
+          {items.length > 0 ? (
+            <div
+              style={{
+                display: "flex",
+                alignItems: "flex-end",
+                gap: "6px",
+                height: "136px",
+                paddingTop: "10px",
+                borderBottom: "1px solid var(--tx-border)",
+                paddingBottom: "8px",
+              }}
+            >
+              {items.slice(0, 24).map((item, idx) => {
+                const v = formatVerdict(item.verdict);
+                const h = Math.max(12, Math.round(item.percent_ai ?? 20));
+                return (
+                  <motion.div
+                    key={item.request_id}
+                    title={`${v.label}: ${item.percent_ai !== null ? `${item.percent_ai.toFixed(1)}%` : "Uncertain"} (${item.n_words} words)`}
+                    initial={{ scaleY: 0 }}
+                    animate={{ scaleY: 1 }}
+                    transition={{ duration: 0.3, delay: Math.min(idx * 0.02, 0.3), ease: EASE }}
+                    style={{
+                      flex: 1,
+                      maxWidth: "32px",
+                      height: `${h}%`,
+                      background: v.color,
+                      borderRadius: "4px 4px 2px 2px",
+                      transformOrigin: "bottom",
+                    }}
+                  />
+                );
+              })}
+            </div>
+          ) : (
+            <div style={{ padding: "36px 0", textAlign: "center", fontSize: "13px", color: "var(--tx-ink-muted)" }}>
+              No scan history recorded yet.
+            </div>
+          )}
+
+          <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)" }}>
+            Privacy: Only SHA-256 document hashes and short previews are stored locally — full passages are never saved.
+          </div>
+        </section>
+
+        {/* Featured Cobalt Summary Panel */}
+        <section
+          style={{
+            background: "var(--tx-accent)",
+            color: "#ffffff",
+            borderRadius: "var(--tx-radius-md)",
+            padding: "22px",
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "space-between",
+            gap: "16px",
+          }}
+        >
+          <div>
+            <div style={{ fontSize: "11.5px", fontWeight: 600, letterSpacing: "0.05em", textTransform: "uppercase", opacity: 0.85 }}>
+              Local Storage Overview
+            </div>
+            <div style={{ fontSize: "24px", fontWeight: 700, marginTop: "6px", letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>
+              {stats.total} {stats.total === 1 ? "Entry" : "Entries"}
+            </div>
+            <p style={{ margin: "8px 0 0", fontSize: "13px", lineHeight: 1.55, opacity: 0.94 }}>
+              Filter scans by text preview or classification, or clear your local SQLite audit log anytime.
+            </p>
+          </div>
+
+          <div
+            style={{
+              background: "rgba(17, 24, 39, 0.18)",
+              borderRadius: "var(--tx-radius-sm)",
+              padding: "12px 14px",
+              display: "flex",
+              flexDirection: "column",
+              gap: "8px",
+              fontSize: "12.5px",
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between" }}>
+              <span style={{ opacity: 0.9 }}>Filtered matches</span>
+              <strong style={{ fontVariantNumeric: "tabular-nums" }}>{filtered.length}</strong>
+            </div>
+            <div style={{ display: "flex", justifyContent: "space-between" }}>
+              <span style={{ opacity: 0.9 }}>Total words audited</span>
+              <strong style={{ fontVariantNumeric: "tabular-nums" }}>{stats.wordsTotal.toLocaleString()}</strong>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => void handleClear()}
+            disabled={clearing || items.length === 0}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "8px",
+              height: "38px",
+              width: "100%",
+              border: "none",
+              borderRadius: "var(--tx-radius-sm)",
+              background: "#ffffff",
+              color: items.length > 0 ? "var(--tx-error)" : "var(--tx-ink-muted)",
+              fontFamily: "var(--tx-font)",
+              fontSize: "13px",
+              fontWeight: 600,
+              cursor: items.length === 0 ? "not-allowed" : "pointer",
+              opacity: items.length === 0 ? 0.65 : 1,
+            }}
+          >
+            <Trash2 size={14} />
+            {clearing ? "Clearing…" : "Clear Scan History"}
+          </button>
+        </section>
+      </div>
+
+      {/* Row 3: Search, Filter & History Table */}
+      <section className="tx-card" style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap", flex: "1 1 280px" }}>
             <div style={{ position: "relative", flex: "1 1 220px", maxWidth: "320px" }}>
@@ -149,7 +313,7 @@ export function HistoryPanel(): React.JSX.Element {
                   width: "100%",
                   height: "34px",
                   padding: "0 12px 0 32px",
-                  borderRadius: "var(--tx-radius-control)",
+                  borderRadius: "var(--tx-radius-sm)",
                   border: "1px solid var(--tx-border)",
                   background: "var(--tx-bg)",
                   color: "var(--tx-ink)",
@@ -167,7 +331,7 @@ export function HistoryPanel(): React.JSX.Element {
               style={{
                 height: "34px",
                 padding: "0 10px",
-                borderRadius: "var(--tx-radius-control)",
+                borderRadius: "var(--tx-radius-sm)",
                 border: "1px solid var(--tx-border)",
                 background: "var(--tx-surface)",
                 color: "var(--tx-ink)",
@@ -183,27 +347,15 @@ export function HistoryPanel(): React.JSX.Element {
             </select>
           </div>
 
-          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            <button
-              type="button"
-              className="tx-btn-secondary"
-              onClick={() => void load()}
-              disabled={loading}
-            >
-              <RefreshCw size={13} />
-              Refresh
-            </button>
-            <button
-              type="button"
-              className="tx-btn-secondary"
-              onClick={() => void handleClear()}
-              disabled={clearing || items.length === 0}
-              style={{ color: items.length > 0 ? "var(--tx-error)" : undefined }}
-            >
-              <Trash2 size={13} />
-              {clearing ? "Clearing…" : "Clear History"}
-            </button>
-          </div>
+          <button
+            type="button"
+            className="tx-btn-secondary"
+            onClick={() => void load()}
+            disabled={loading}
+          >
+            <RefreshCw size={13} />
+            Refresh
+          </button>
         </div>
 
         {error && (
@@ -219,11 +371,11 @@ export function HistoryPanel(): React.JSX.Element {
         ) : filtered.length === 0 ? (
           <p style={{ margin: "8px 0", fontSize: "13.5px", color: "var(--tx-ink-secondary)" }}>
             {items.length === 0
-              ? "No saved scans yet. Run an analysis in the Analyzer tab with Save to history enabled."
+              ? "No saved scans yet. Run an analysis in AI Detector with Save to history enabled."
               : "No scans match your current filter."}
           </p>
         ) : (
-          <div style={{ overflowX: "auto" }}>
+          <div className="tx-table-wrap">
             <table className="tx-table">
               <thead>
                 <tr>
@@ -252,7 +404,7 @@ export function HistoryPanel(): React.JSX.Element {
                         >
                           {item.preview || "—"}
                         </div>
-                        <div style={{ fontSize: "11px", color: "var(--tx-ink-muted)", marginTop: "2px" }}>
+                        <div style={{ fontSize: "11px", color: "var(--tx-ink-muted)", marginTop: "2px", fontFamily: "var(--tx-mono)" }}>
                           SHA-256: {item.doc_sha256.slice(0, 12)}
                         </div>
                       </td>
@@ -279,6 +431,6 @@ export function HistoryPanel(): React.JSX.Element {
           </div>
         )}
       </section>
-    </div>
+    </motion.div>
   );
 }
