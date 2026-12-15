@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { Award, Database, Gauge, ShieldCheck } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { fetchModelsStatus } from "../api/client";
 
@@ -125,56 +126,68 @@ export function MetricsDashboard(): React.JSX.Element {
         </div>
       )}
 
-      {/* Row 1: 4-Column KPI Strip */}
+      {/* Row 1: 4-Column Modern KPI Strip */}
       {current && (
         <div className="tx-kpi-grid">
-          <section className="tx-card">
-            <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)", fontWeight: 500 }}>
-              Coordinator ROC-AUC
+          <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
+            <div className="tx-kpi-head">
+              <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>Coordinator ROC-AUC</span>
+              <span className="tx-kpi-icon" style={{ background: "var(--tx-surface-blue)", color: "var(--tx-accent)" }}>
+                <Award size={16} />
+              </span>
             </div>
-            <div style={{ fontSize: "28px", fontWeight: 700, marginTop: "6px", color: "var(--tx-accent)", fontVariantNumeric: "tabular-nums" }}>
+            <div style={{ fontSize: "28px", fontWeight: 700, color: "var(--tx-accent)", letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>
               {(current.langgraph_coordinator.roc_auc * 100).toFixed(2)}%
             </div>
-            <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "4px" }}>
+            <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>
               PR-AUC {(current.langgraph_coordinator.pr_auc * 100).toFixed(2)}%
             </div>
-          </section>
+          </motion.section>
 
-          <section className="tx-card">
-            <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)", fontWeight: 500 }}>
-              Human False-Positive Rate
+          <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
+            <div className="tx-kpi-head">
+              <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>Human False-Positive Rate</span>
+              <span className="tx-kpi-icon" style={{ background: "var(--tx-teal-soft)", color: "var(--tx-teal)" }}>
+                <ShieldCheck size={16} />
+              </span>
             </div>
-            <div style={{ fontSize: "28px", fontWeight: 700, marginTop: "6px", color: "var(--tx-teal)", fontVariantNumeric: "tabular-nums" }}>
+            <div style={{ fontSize: "28px", fontWeight: 700, color: "var(--tx-teal)", letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>
               {(current.langgraph_coordinator.human_fpr * 100).toFixed(2)}%
             </div>
-            <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "4px" }}>
+            <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>
               {current.langgraph_coordinator.fp.toLocaleString()} false positives
             </div>
-          </section>
+          </motion.section>
 
-          <section className="tx-card">
-            <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)", fontWeight: 500 }}>
-              Calibration (ECE / Brier)
+          <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
+            <div className="tx-kpi-head">
+              <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>Calibration (ECE / Brier)</span>
+              <span className="tx-kpi-icon" style={{ background: "var(--tx-surface-blue)", color: "var(--tx-accent)" }}>
+                <Gauge size={16} />
+              </span>
             </div>
-            <div style={{ fontSize: "28px", fontWeight: 700, marginTop: "6px", color: "var(--tx-ink)", fontVariantNumeric: "tabular-nums" }}>
+            <div style={{ fontSize: "28px", fontWeight: 700, letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>
               {(current.langgraph_coordinator.ece ?? 0).toFixed(4)}
             </div>
-            <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "4px", fontVariantNumeric: "tabular-nums" }}>
+            <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", fontVariantNumeric: "tabular-nums" }}>
               Brier {current.langgraph_coordinator.brier_score.toFixed(4)}
             </div>
-          </section>
+          </motion.section>
 
-          <section className="tx-card">
-            <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)", fontWeight: 500 }}>
-              Locked Test Samples
+          <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
+            <div className="tx-kpi-head">
+              <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>Locked Test Samples</span>
+              <span className="tx-kpi-icon" style={{ background: "var(--tx-teal-soft)", color: "var(--tx-teal)" }}>
+                <Database size={16} />
+              </span>
             </div>
-            <div style={{ fontSize: "28px", fontWeight: 700, marginTop: "6px", color: "var(--tx-ink)", fontVariantNumeric: "tabular-nums" }}>
+            <div style={{ fontSize: "28px", fontWeight: 700, letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>
               {current.n_samples.toLocaleString()}
             </div>
-            <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "4px", fontVariantNumeric: "tabular-nums" }}>
+            <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", fontVariantNumeric: "tabular-nums" }}>
               Uncertain rate {(current.langgraph_coordinator.uncertain_rate * 100).toFixed(1)}%
             </div>
-          </section>
+          </motion.section>
         </div>
       )}
 

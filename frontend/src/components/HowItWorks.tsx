@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { Award, Database, GitMerge, ShieldCheck, Sliders, Target } from "lucide-react";
 import React, { useState } from "react";
 
 type SectionKey = "agent1" | "agent2" | "coordinator";
@@ -110,28 +111,40 @@ export function HowItWorks(): React.JSX.Element {
           transition={{ duration: 0.22, ease: EASE }}
           style={{ display: "flex", flexDirection: "column", gap: "20px" }}
         >
-          {/* Row 1: 4-Column KPI Strip */}
+          {/* Row 1: 4-Column Modern KPI Strip */}
           <div className="tx-kpi-grid">
-            <section className="tx-card">
-              <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)", fontWeight: 500 }}>ROC-AUC (DAIGT V2)</div>
-              <div style={{ fontSize: "28px", fontWeight: 700, marginTop: "6px", color: "var(--tx-accent)", fontVariantNumeric: "tabular-nums" }}>98.80%</div>
-              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "4px" }}>RBF-kernel SVM</div>
-            </section>
-            <section className="tx-card">
-              <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)", fontWeight: 500 }}>Precision / Recall</div>
-              <div style={{ fontSize: "28px", fontWeight: 700, marginTop: "6px", fontVariantNumeric: "tabular-nums" }}>93.3% / 93.8%</div>
-              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "4px" }}>F1-score 93.55%</div>
-            </section>
-            <section className="tx-card">
-              <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)", fontWeight: 500 }}>Human FPR</div>
-              <div style={{ fontSize: "28px", fontWeight: 700, marginTop: "6px", color: "var(--tx-teal)", fontVariantNumeric: "tabular-nums" }}>4.27%</div>
-              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "4px" }}>117 of 2,737 human texts</div>
-            </section>
-            <section className="tx-card">
-              <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)", fontWeight: 500 }}>Test Samples</div>
-              <div style={{ fontSize: "28px", fontWeight: 700, marginTop: "6px", fontVariantNumeric: "tabular-nums" }}>4,486</div>
-              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "4px" }}>Locked DAIGT V2 split</div>
-            </section>
+            <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
+              <div className="tx-kpi-head">
+                <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>ROC-AUC (DAIGT V2)</span>
+                <span className="tx-kpi-icon" style={{ background: "var(--tx-surface-blue)", color: "var(--tx-accent)" }}><Award size={16} /></span>
+              </div>
+              <div style={{ fontSize: "26px", fontWeight: 700, color: "var(--tx-accent)", letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>98.80%</div>
+              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>RBF-kernel SVM</div>
+            </motion.section>
+            <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
+              <div className="tx-kpi-head">
+                <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>Precision / Recall</span>
+                <span className="tx-kpi-icon" style={{ background: "var(--tx-surface-blue)", color: "var(--tx-accent)" }}><Target size={16} /></span>
+              </div>
+              <div style={{ fontSize: "26px", fontWeight: 700, letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>93.3% / 93.8%</div>
+              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>F1-score 93.55%</div>
+            </motion.section>
+            <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
+              <div className="tx-kpi-head">
+                <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>Human FPR</span>
+                <span className="tx-kpi-icon" style={{ background: "var(--tx-teal-soft)", color: "var(--tx-teal)" }}><ShieldCheck size={16} /></span>
+              </div>
+              <div style={{ fontSize: "26px", fontWeight: 700, color: "var(--tx-teal)", letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>4.27%</div>
+              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>117 of 2,737 human texts</div>
+            </motion.section>
+            <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
+              <div className="tx-kpi-head">
+                <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>Test Samples</span>
+                <span className="tx-kpi-icon" style={{ background: "var(--tx-teal-soft)", color: "var(--tx-teal)" }}><Database size={16} /></span>
+              </div>
+              <div style={{ fontSize: "26px", fontWeight: 700, letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>4,486</div>
+              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>Locked DAIGT V2 split</div>
+            </motion.section>
           </div>
 
           {/* Row 2: 2-Column Main Analytics Bento */}
@@ -196,28 +209,40 @@ export function HowItWorks(): React.JSX.Element {
           transition={{ duration: 0.22, ease: EASE }}
           style={{ display: "flex", flexDirection: "column", gap: "20px" }}
         >
-          {/* Row 1: 4-Column KPI Strip */}
+          {/* Row 1: 4-Column Modern KPI Strip */}
           <div className="tx-kpi-grid">
-            <section className="tx-card">
-              <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)", fontWeight: 500 }}>ROC-AUC (HC3)</div>
-              <div style={{ fontSize: "28px", fontWeight: 700, marginTop: "6px", color: "var(--tx-accent)", fontVariantNumeric: "tabular-nums" }}>99.95%</div>
-              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "4px" }}>Calibrated LinearSVC</div>
-            </section>
-            <section className="tx-card">
-              <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)", fontWeight: 500 }}>Precision / Recall</div>
-              <div style={{ fontSize: "28px", fontWeight: 700, marginTop: "6px", fontVariantNumeric: "tabular-nums" }}>99.2% / 99.5%</div>
-              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "4px" }}>F1-score 99.38%</div>
-            </section>
-            <section className="tx-card">
-              <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)", fontWeight: 500 }}>Human FPR</div>
-              <div style={{ fontSize: "28px", fontWeight: 700, marginTop: "6px", color: "var(--tx-teal)", fontVariantNumeric: "tabular-nums" }}>0.51%</div>
-              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "4px" }}>20 of 3,903 human texts</div>
-            </section>
-            <section className="tx-card">
-              <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)", fontWeight: 500 }}>Vocabulary Size</div>
-              <div style={{ fontSize: "28px", fontWeight: 700, marginTop: "6px", fontVariantNumeric: "tabular-nums" }}>60,000</div>
-              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "4px" }}>6,500 HC3 test samples</div>
-            </section>
+            <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
+              <div className="tx-kpi-head">
+                <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>ROC-AUC (HC3)</span>
+                <span className="tx-kpi-icon" style={{ background: "var(--tx-surface-blue)", color: "var(--tx-accent)" }}><Award size={16} /></span>
+              </div>
+              <div style={{ fontSize: "26px", fontWeight: 700, color: "var(--tx-accent)", letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>99.95%</div>
+              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>Calibrated LinearSVC</div>
+            </motion.section>
+            <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
+              <div className="tx-kpi-head">
+                <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>Precision / Recall</span>
+                <span className="tx-kpi-icon" style={{ background: "var(--tx-surface-blue)", color: "var(--tx-accent)" }}><Target size={16} /></span>
+              </div>
+              <div style={{ fontSize: "26px", fontWeight: 700, letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>99.2% / 99.5%</div>
+              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>F1-score 99.38%</div>
+            </motion.section>
+            <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
+              <div className="tx-kpi-head">
+                <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>Human FPR</span>
+                <span className="tx-kpi-icon" style={{ background: "var(--tx-teal-soft)", color: "var(--tx-teal)" }}><ShieldCheck size={16} /></span>
+              </div>
+              <div style={{ fontSize: "26px", fontWeight: 700, color: "var(--tx-teal)", letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>0.51%</div>
+              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>20 of 3,903 human texts</div>
+            </motion.section>
+            <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
+              <div className="tx-kpi-head">
+                <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>Vocabulary Size</span>
+                <span className="tx-kpi-icon" style={{ background: "var(--tx-teal-soft)", color: "var(--tx-teal)" }}><Database size={16} /></span>
+              </div>
+              <div style={{ fontSize: "26px", fontWeight: 700, letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>60,000</div>
+              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>6,500 HC3 test samples</div>
+            </motion.section>
           </div>
 
           {/* Row 2: 2-Column Main Analytics Bento */}
@@ -281,28 +306,40 @@ export function HowItWorks(): React.JSX.Element {
           transition={{ duration: 0.22, ease: EASE }}
           style={{ display: "flex", flexDirection: "column", gap: "20px" }}
         >
-          {/* Row 1: 4-Column KPI Strip */}
+          {/* Row 1: 4-Column Modern KPI Strip */}
           <div className="tx-kpi-grid">
-            <section className="tx-card">
-              <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)", fontWeight: 500 }}>Combined ROC-AUC</div>
-              <div style={{ fontSize: "28px", fontWeight: 700, marginTop: "6px", color: "var(--tx-accent)", fontVariantNumeric: "tabular-nums" }}>98.69%</div>
-              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "4px" }}>Across 10,986 test samples</div>
-            </section>
-            <section className="tx-card">
-              <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)", fontWeight: 500 }}>Combined Human FPR</div>
-              <div style={{ fontSize: "28px", fontWeight: 700, marginTop: "6px", color: "var(--tx-teal)", fontVariantNumeric: "tabular-nums" }}>1.28%</div>
-              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "4px" }}>With uncertain abstinence</div>
-            </section>
-            <section className="tx-card">
-              <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)", fontWeight: 500 }}>Decision Thresholds</div>
-              <div style={{ fontSize: "28px", fontWeight: 700, marginTop: "6px", fontVariantNumeric: "tabular-nums" }}>0.10 / 0.90</div>
-              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "4px" }}>Human ≤10% · AI ≥90%</div>
-            </section>
-            <section className="tx-card">
-              <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)", fontWeight: 500 }}>Orchestration Layer</div>
-              <div style={{ fontSize: "28px", fontWeight: 700, marginTop: "6px" }}>LangGraph</div>
-              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "4px" }}>Deterministic — no LLMs</div>
-            </section>
+            <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
+              <div className="tx-kpi-head">
+                <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>Combined ROC-AUC</span>
+                <span className="tx-kpi-icon" style={{ background: "var(--tx-surface-blue)", color: "var(--tx-accent)" }}><Award size={16} /></span>
+              </div>
+              <div style={{ fontSize: "26px", fontWeight: 700, color: "var(--tx-accent)", letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>98.69%</div>
+              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>Across 10,986 test samples</div>
+            </motion.section>
+            <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
+              <div className="tx-kpi-head">
+                <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>Combined Human FPR</span>
+                <span className="tx-kpi-icon" style={{ background: "var(--tx-teal-soft)", color: "var(--tx-teal)" }}><ShieldCheck size={16} /></span>
+              </div>
+              <div style={{ fontSize: "26px", fontWeight: 700, color: "var(--tx-teal)", letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>1.28%</div>
+              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>With uncertain abstinence</div>
+            </motion.section>
+            <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
+              <div className="tx-kpi-head">
+                <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>Decision Thresholds</span>
+                <span className="tx-kpi-icon" style={{ background: "var(--tx-surface-blue)", color: "var(--tx-accent)" }}><Sliders size={16} /></span>
+              </div>
+              <div style={{ fontSize: "26px", fontWeight: 700, letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>0.10 / 0.90</div>
+              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>Human ≤10% · AI ≥90%</div>
+            </motion.section>
+            <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
+              <div className="tx-kpi-head">
+                <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>Orchestration Layer</span>
+                <span className="tx-kpi-icon" style={{ background: "var(--tx-teal-soft)", color: "var(--tx-teal)" }}><GitMerge size={16} /></span>
+              </div>
+              <div style={{ fontSize: "26px", fontWeight: 700, letterSpacing: "-0.02em" }}>LangGraph</div>
+              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>Deterministic — no LLMs</div>
+            </motion.section>
           </div>
 
           {/* Row 2: 2-Column Main Analytics Bento */}

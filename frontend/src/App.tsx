@@ -1,17 +1,20 @@
 import "./styles/tokens.css";
 import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import {
+  AlignLeft,
   ArrowRight,
   BarChart3,
   BookOpen,
   ChevronLeft,
   ChevronRight,
+  Clock,
   FileText,
   FileUp,
   History,
   Menu,
   PenLine,
   Trash2,
+  Type,
   Upload,
   X,
 } from "lucide-react";
@@ -61,7 +64,7 @@ export function App(): React.JSX.Element {
 
   const telemetry = useMemo(() => {
     const trimmed = text.trim();
-    const words = trimmed ? trimmed.split(/\s+/).length : 0;
+    const words = trimmed ? (trimmed.match(/[A-Za-z0-9']+/g)?.length ?? 0) : 0;
     const sentences = trimmed
       ? trimmed.split(/[.!?]+(?:\s|$)/).filter((s) => s.trim().length > 0).length
       : 0;
@@ -195,8 +198,8 @@ export function App(): React.JSX.Element {
                   />
                 </div>
                 <div className="tx-brand-text">
-                  <div style={{ fontSize: "15px", fontWeight: 700, letterSpacing: "0.02em", lineHeight: 1.2 }}>
-                    TEXTORA <span style={{ color: "var(--tx-accent)" }}>LAB</span>
+                  <div style={{ fontSize: "16px", fontWeight: 700, letterSpacing: "-0.01em", lineHeight: 1.2 }}>
+                    Textora
                   </div>
                 </div>
               </div>
@@ -257,47 +260,7 @@ export function App(): React.JSX.Element {
             </nav>
           </div>
 
-          <div className="tx-sidebar-footer">
-            {!sidebarCollapsed && (
-              <div
-                style={{
-                  background: "rgba(255, 255, 255, 0.04)",
-                  border: "1px solid rgba(255, 255, 255, 0.09)",
-                  borderRadius: "14px",
-                  padding: "11px 12px",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "10px",
-                }}
-              >
-                <div
-                  style={{
-                    width: "32px",
-                    height: "32px",
-                    borderRadius: "50%",
-                    background: "var(--tx-accent)",
-                    color: "#ffffff",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    fontSize: "13px",
-                    fontWeight: 700,
-                    flexShrink: 0,
-                  }}
-                >
-                  T
-                </div>
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: "13px", fontWeight: 600, color: "#ffffff", lineHeight: 1.25 }}>
-                    Textora Studio
-                  </div>
-                  <div style={{ fontSize: "11.5px", color: "#9ca3af", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                    Local Dual-ML Workspace
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
+          <div />
         </motion.aside>
 
         {/* Main Content */}
@@ -398,17 +361,30 @@ export function App(): React.JSX.Element {
 
                 {/* Live Writing Telemetry Bento Strip */}
                 <div className="tx-kpi-grid">
-                  <section className="tx-card" style={{ padding: "14px 16px" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: "12px", color: "var(--tx-ink-muted)", fontWeight: 500 }}>
-                      <span>Words</span>
-                      <span style={{ color: telemetry.words >= 40 ? "var(--tx-teal)" : "var(--tx-ink-muted)", fontWeight: 600 }}>
+                  <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
+                    <div className="tx-kpi-head">
+                      <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>
+                        Word Count
+                      </span>
+                      <span
+                        className="tx-kpi-icon"
+                        style={{
+                          background: telemetry.words >= 40 ? "var(--tx-teal-soft)" : "var(--tx-surface-blue)",
+                          color: telemetry.words >= 40 ? "var(--tx-teal)" : "var(--tx-accent)",
+                        }}
+                      >
+                        <FileText size={16} />
+                      </span>
+                    </div>
+                    <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: "8px" }}>
+                      <span style={{ fontSize: "26px", fontWeight: 700, letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>
+                        {telemetry.words.toLocaleString()}
+                      </span>
+                      <span style={{ fontSize: "12px", fontWeight: 600, color: telemetry.words >= 40 ? "var(--tx-teal)" : "var(--tx-ink-muted)" }}>
                         {telemetry.words >= 40 ? "Ready" : `${telemetry.words}/40 min`}
                       </span>
                     </div>
-                    <div style={{ fontSize: "24px", fontWeight: 700, marginTop: "4px", fontVariantNumeric: "tabular-nums" }}>
-                      {telemetry.words.toLocaleString()}
-                    </div>
-                    <div style={{ height: "4px", borderRadius: "999px", background: "var(--tx-surface-subtle)", marginTop: "8px", overflow: "hidden" }}>
+                    <div style={{ height: "4px", borderRadius: "999px", background: "var(--tx-surface-subtle)", overflow: "hidden" }}>
                       <motion.div
                         animate={{ width: `${telemetry.thresholdPct}%` }}
                         transition={{ duration: 0.25, ease: EASE }}
@@ -419,43 +395,66 @@ export function App(): React.JSX.Element {
                         }}
                       />
                     </div>
-                  </section>
+                  </motion.section>
 
-                  <section className="tx-card" style={{ padding: "14px 16px" }}>
-                    <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)", fontWeight: 500 }}>
-                      Sentences
+                  <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
+                    <div className="tx-kpi-head">
+                      <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>
+                        Sentences
+                      </span>
+                      <span className="tx-kpi-icon" style={{ background: "var(--tx-surface-blue)", color: "var(--tx-accent)" }}>
+                        <AlignLeft size={16} />
+                      </span>
                     </div>
-                    <div style={{ fontSize: "24px", fontWeight: 700, marginTop: "4px", fontVariantNumeric: "tabular-nums" }}>
+                    <div style={{ fontSize: "26px", fontWeight: 700, letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>
                       {telemetry.sentences.toLocaleString()}
                     </div>
-                    <div style={{ fontSize: "11.5px", color: "var(--tx-ink-secondary)", marginTop: "6px" }}>
-                      Detected prose boundaries
+                    <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>
+                      Up to 120 scored per scan
                     </div>
-                  </section>
+                  </motion.section>
 
-                  <section className="tx-card" style={{ padding: "14px 16px" }}>
-                    <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)", fontWeight: 500 }}>
-                      Characters
+                  <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
+                    <div className="tx-kpi-head">
+                      <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>
+                        Characters
+                      </span>
+                      <span className="tx-kpi-icon" style={{ background: "var(--tx-teal-soft)", color: "var(--tx-teal)" }}>
+                        <Type size={16} />
+                      </span>
                     </div>
-                    <div style={{ fontSize: "24px", fontWeight: 700, marginTop: "4px", fontVariantNumeric: "tabular-nums" }}>
+                    <div style={{ fontSize: "26px", fontWeight: 700, letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>
                       {text.length.toLocaleString()}
                     </div>
-                    <div style={{ fontSize: "11.5px", color: "var(--tx-ink-secondary)", marginTop: "6px" }}>
-                      150,000 character capacity
+                    <div style={{ height: "4px", borderRadius: "999px", background: "var(--tx-surface-subtle)", overflow: "hidden" }}>
+                      <div
+                        style={{
+                          width: `${Math.min(100, Math.round((text.length / 150000) * 100))}%`,
+                          height: "100%",
+                          borderRadius: "999px",
+                          background: "var(--tx-teal)",
+                          transition: "width 0.25s ease",
+                        }}
+                      />
                     </div>
-                  </section>
+                  </motion.section>
 
-                  <section className="tx-card" style={{ padding: "14px 16px" }}>
-                    <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)", fontWeight: 500 }}>
-                      Estimated Read Time
+                  <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
+                    <div className="tx-kpi-head">
+                      <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>
+                        Estimated Read
+                      </span>
+                      <span className="tx-kpi-icon" style={{ background: "var(--tx-surface-blue)", color: "var(--tx-accent)" }}>
+                        <Clock size={16} />
+                      </span>
                     </div>
-                    <div style={{ fontSize: "24px", fontWeight: 700, marginTop: "4px", fontVariantNumeric: "tabular-nums" }}>
+                    <div style={{ fontSize: "26px", fontWeight: 700, letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>
                       {telemetry.readLabel}
                     </div>
-                    <div style={{ fontSize: "11.5px", color: "var(--tx-ink-secondary)", marginTop: "6px" }}>
-                      At 200 words per minute
+                    <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>
+                      At 200 words / min
                     </div>
-                  </section>
+                  </motion.section>
                 </div>
 
                 {error && (

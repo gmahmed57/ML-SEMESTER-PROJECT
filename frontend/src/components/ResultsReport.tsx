@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { ArrowLeft, Check, FileDown } from "lucide-react";
+import { Activity, ArrowLeft, Check, FileDown, FileText, GitCompare, ShieldCheck } from "lucide-react";
 import React, { useState } from "react";
 import type { AnalyzeResponse, SentenceHighlight } from "../types/api";
 import { downloadAssessmentPdf, type SentenceFilter } from "../utils/pdfReport";
@@ -123,57 +123,91 @@ export function ResultsReport({
         </div>
       )}
 
-      {/* Row 1: 4-Column KPI Strip */}
+      {/* Row 1: 4-Column Modern KPI Strip */}
       <div className="tx-kpi-grid">
         <motion.section
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.25, delay: 0.04, ease: EASE }}
-          className="tx-card"
+          whileHover={{ y: -2 }}
+          transition={{ duration: 0.22, delay: 0.04, ease: EASE }}
+          className="tx-kpi-card"
         >
-          <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)", fontWeight: 500 }}>
-            AI-Like Probability
+          <div className="tx-kpi-head">
+            <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>
+              AI-Like Probability
+            </span>
+            <span
+              className="tx-kpi-icon"
+              style={{
+                background: data.verdict === "ai_generated" ? "var(--tx-error-soft)" : data.verdict === "human_written" ? "var(--tx-teal-soft)" : "var(--tx-warning-soft)",
+                color: verdictTone,
+              }}
+            >
+              <Activity size={16} />
+            </span>
           </div>
-          <div style={{ fontSize: "28px", fontWeight: 700, marginTop: "6px", color: verdictTone, fontVariantNumeric: "tabular-nums" }}>
+          <div style={{ fontSize: "28px", fontWeight: 700, color: verdictTone, letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>
             {pct !== null ? `${pct.toFixed(1)}%` : "—"}
           </div>
-          <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "4px" }}>
-            Classification: <strong>{verdictTitle}</strong>
+          <div>
+            <div style={{ height: "4px", borderRadius: "999px", background: "var(--tx-surface-subtle)", overflow: "hidden", marginBottom: "6px" }}>
+              <div style={{ width: `${pct ?? 0}%`, height: "100%", background: verdictTone, borderRadius: "999px" }} />
+            </div>
+            <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>
+              Classification: <strong>{verdictTitle}</strong>
+            </div>
           </div>
         </motion.section>
 
         <motion.section
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.25, delay: 0.08, ease: EASE }}
-          className="tx-card"
+          whileHover={{ y: -2 }}
+          transition={{ duration: 0.22, delay: 0.08, ease: EASE }}
+          className="tx-kpi-card"
         >
-          <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)", fontWeight: 500 }}>
-            Human-Leaning Signal
+          <div className="tx-kpi-head">
+            <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>
+              Human-Leaning Signal
+            </span>
+            <span className="tx-kpi-icon" style={{ background: "var(--tx-teal-soft)", color: "var(--tx-teal)" }}>
+              <ShieldCheck size={16} />
+            </span>
           </div>
-          <div style={{ fontSize: "28px", fontWeight: 700, marginTop: "6px", color: "var(--tx-ink)", fontVariantNumeric: "tabular-nums" }}>
+          <div style={{ fontSize: "28px", fontWeight: 700, color: "var(--tx-ink)", letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>
             {humanPct !== null ? `${humanPct.toFixed(1)}%` : "—"}
           </div>
-          <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "4px" }}>
-            Complement of calibrated score
+          <div>
+            <div style={{ height: "4px", borderRadius: "999px", background: "var(--tx-surface-subtle)", overflow: "hidden", marginBottom: "6px" }}>
+              <div style={{ width: `${humanPct ?? 0}%`, height: "100%", background: "var(--tx-teal)", borderRadius: "999px" }} />
+            </div>
+            <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>
+              Complement of calibrated score
+            </div>
           </div>
         </motion.section>
 
         <motion.section
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.25, delay: 0.12, ease: EASE }}
-          className="tx-card"
+          whileHover={{ y: -2 }}
+          transition={{ duration: 0.22, delay: 0.12, ease: EASE }}
+          className="tx-kpi-card"
         >
-          <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)", fontWeight: 500 }}>
-            Words Analyzed
+          <div className="tx-kpi-head">
+            <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>
+              Words Analyzed
+            </span>
+            <span className="tx-kpi-icon" style={{ background: "var(--tx-surface-blue)", color: "var(--tx-accent)" }}>
+              <FileText size={16} />
+            </span>
           </div>
-          <div style={{ fontSize: "28px", fontWeight: 700, marginTop: "6px", color: "var(--tx-ink)", fontVariantNumeric: "tabular-nums" }}>
+          <div style={{ fontSize: "28px", fontWeight: 700, color: "var(--tx-ink)", letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>
             {data.n_words.toLocaleString()}
           </div>
-          <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "4px" }}>
+          <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>
             {data.sentences.length > 0
-              ? `${flaggedCount} of ${data.sentences.length} sentences flagged`
+              ? `${flaggedCount} of ${data.sentences.length} scored sentences flagged`
               : `${data.n_chars.toLocaleString()} characters`}
           </div>
         </motion.section>
@@ -181,16 +215,22 @@ export function ResultsReport({
         <motion.section
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.25, delay: 0.16, ease: EASE }}
-          className="tx-card"
+          whileHover={{ y: -2 }}
+          transition={{ duration: 0.22, delay: 0.16, ease: EASE }}
+          className="tx-kpi-card"
         >
-          <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)", fontWeight: 500 }}>
-            Model Agreement
+          <div className="tx-kpi-head">
+            <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>
+              Model Agreement
+            </span>
+            <span className="tx-kpi-icon" style={{ background: "var(--tx-surface-blue)", color: "var(--tx-accent)" }}>
+              <GitCompare size={16} />
+            </span>
           </div>
-          <div style={{ fontSize: "28px", fontWeight: 700, marginTop: "6px", color: "var(--tx-ink)", textTransform: "capitalize" }}>
+          <div style={{ fontSize: "28px", fontWeight: 700, color: "var(--tx-ink)", letterSpacing: "-0.02em", textTransform: "capitalize" }}>
             {data.agreement_status}
           </div>
-          <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "4px", fontVariantNumeric: "tabular-nums" }}>
+          <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", fontVariantNumeric: "tabular-nums" }}>
             {Math.round(data.total_latency_ms).toLocaleString()} ms latency
             {data.agreement_delta !== null ? ` · ${(data.agreement_delta * 100).toFixed(1)} pp delta` : ""}
           </div>

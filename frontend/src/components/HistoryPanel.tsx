@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { RefreshCw, Search, Trash2 } from "lucide-react";
+import { AlertCircle, Database, RefreshCw, Search, ShieldAlert, ShieldCheck, Trash2 } from "lucide-react";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { clearHistory, fetchHistory } from "../api/client";
 import type { HistoryItem } from "../types/api";
@@ -100,55 +100,67 @@ export function HistoryPanel(): React.JSX.Element {
       transition={{ duration: 0.28, ease: EASE }}
       style={{ display: "flex", flexDirection: "column", gap: "20px" }}
     >
-      {/* Row 1: 4-Column KPI Strip */}
+      {/* Row 1: 4-Column Modern KPI Strip */}
       <div className="tx-kpi-grid">
-        <section className="tx-card">
-          <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)", fontWeight: 500 }}>
-            Saved Scans
+        <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
+          <div className="tx-kpi-head">
+            <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>Saved Scans</span>
+            <span className="tx-kpi-icon" style={{ background: "var(--tx-surface-blue)", color: "var(--tx-accent)" }}>
+              <Database size={16} />
+            </span>
           </div>
-          <div style={{ fontSize: "28px", fontWeight: 700, marginTop: "6px", fontVariantNumeric: "tabular-nums" }}>
+          <div style={{ fontSize: "28px", fontWeight: 700, letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>
             {stats.total}
           </div>
-          <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "4px" }}>
+          <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>
             Stored locally in SQLite
           </div>
-        </section>
+        </motion.section>
 
-        <section className="tx-card">
-          <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)", fontWeight: 500 }}>
-            AI-Leaning
+        <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
+          <div className="tx-kpi-head">
+            <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>AI-Leaning</span>
+            <span className="tx-kpi-icon" style={{ background: "var(--tx-error-soft)", color: "var(--tx-error)" }}>
+              <ShieldAlert size={16} />
+            </span>
           </div>
-          <div style={{ fontSize: "28px", fontWeight: 700, marginTop: "6px", color: "var(--tx-error)", fontVariantNumeric: "tabular-nums" }}>
+          <div style={{ fontSize: "28px", fontWeight: 700, letterSpacing: "-0.02em", color: "var(--tx-error)", fontVariantNumeric: "tabular-nums" }}>
             {stats.ai}
           </div>
-          <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "4px" }}>
+          <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>
             Above 90% threshold
           </div>
-        </section>
+        </motion.section>
 
-        <section className="tx-card">
-          <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)", fontWeight: 500 }}>
-            Human-Leaning
+        <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
+          <div className="tx-kpi-head">
+            <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>Human-Leaning</span>
+            <span className="tx-kpi-icon" style={{ background: "var(--tx-teal-soft)", color: "var(--tx-teal)" }}>
+              <ShieldCheck size={16} />
+            </span>
           </div>
-          <div style={{ fontSize: "28px", fontWeight: 700, marginTop: "6px", color: "var(--tx-teal)", fontVariantNumeric: "tabular-nums" }}>
+          <div style={{ fontSize: "28px", fontWeight: 700, letterSpacing: "-0.02em", color: "var(--tx-teal)", fontVariantNumeric: "tabular-nums" }}>
             {stats.human}
           </div>
-          <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "4px" }}>
+          <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>
             Below 10% threshold
           </div>
-        </section>
+        </motion.section>
 
-        <section className="tx-card">
-          <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)", fontWeight: 500 }}>
-            Uncertain / Mixed
+        <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
+          <div className="tx-kpi-head">
+            <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>Uncertain / Mixed</span>
+            <span className="tx-kpi-icon" style={{ background: "var(--tx-warning-soft)", color: "var(--tx-warning)" }}>
+              <AlertCircle size={16} />
+            </span>
           </div>
-          <div style={{ fontSize: "28px", fontWeight: 700, marginTop: "6px", color: "var(--tx-warning)", fontVariantNumeric: "tabular-nums" }}>
+          <div style={{ fontSize: "28px", fontWeight: 700, letterSpacing: "-0.02em", color: "var(--tx-warning)", fontVariantNumeric: "tabular-nums" }}>
             {stats.uncertain}
           </div>
-          <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "4px", fontVariantNumeric: "tabular-nums" }}>
+          <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", fontVariantNumeric: "tabular-nums" }}>
             {stats.wordsTotal.toLocaleString()} total words scanned
           </div>
-        </section>
+        </motion.section>
       </div>
 
       {/* Row 2: 2-Column Main Analytics Bento */}
