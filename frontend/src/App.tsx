@@ -1,11 +1,12 @@
 import "./styles/tokens.css";
 import {
-  Activity,
   BarChart3,
   BookOpen,
   FileText,
   History,
   Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
   PenLine,
   Trash2,
   Upload,
@@ -13,14 +14,14 @@ import {
 } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { analyzeText, extractTextFromFile, fetchModelsStatus } from "./api/client";
-import { AgentComparisonCard } from "./components/AgentComparisonCard";
 import { AnalysisInspector } from "./components/AnalysisInspector";
+import { FullScreenScanner } from "./components/FullScreenScanner";
 import { HighlightedDocument } from "./components/HighlightedDocument";
 import { HistoryPanel } from "./components/HistoryPanel";
 import { MetricsDashboard } from "./components/MetricsDashboard";
 import type { AnalyzeResponse, SentenceHighlight } from "./types/api";
 
-type NavTab = "editor" | "breakdown" | "history" | "benchmarks" | "about";
+type NavTab = "detector" | "history" | "results" | "how";
 type EditorMode = "write" | "review";
 
 const SAMPLE_AI =
@@ -30,8 +31,9 @@ const SAMPLE_HUMAN =
   "I tried fixing the leaky kitchen tap myself on Saturday morning, which mostly meant soaking my shirt twice before realizing the washer had split down the middle. Hardware stores were packed, of course, so I waited twenty minutes behind someone buying forty pounds of grass seed. By noon the drip finally stopped, though I still don't trust my own plumbing work.";
 
 export function App(): React.JSX.Element {
-  const [navTab, setNavTab] = useState<NavTab>("editor");
+  const [navTab, setNavTab] = useState<NavTab>("detector");
   const [editorMode, setEditorMode] = useState<EditorMode>("write");
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const [text, setText] = useState("");
@@ -111,37 +113,45 @@ export function App(): React.JSX.Element {
   };
 
   const navItems: Array<{ key: NavTab; label: string; icon: React.ReactNode }> = [
-    { key: "editor", label: "Editor", icon: <PenLine size={15} /> },
-    { key: "breakdown", label: "Signal Breakdown", icon: <Activity size={15} /> },
-    { key: "history", label: "Scan History", icon: <History size={15} /> },
-    { key: "benchmarks", label: "Benchmarks", icon: <BarChart3 size={15} /> },
-    { key: "about", label: "Methodology", icon: <BookOpen size={15} /> },
+    { key: "detector", label: "AI Detector", icon: <PenLine size={16} /> },
+    { key: "history", label: "History", icon: <History size={16} /> },
+    { key: "results", label: "Model Results", icon: <BarChart3 size={16} /> },
+    { key: "how", label: "How It Works", icon: <BookOpen size={16} /> },
   ];
 
   const pageTitle: Record<NavTab, string> = {
-    editor: uploadedName || "Untitled document",
-    breakdown: "Signal Breakdown",
-    history: "Scan History",
-    benchmarks: "Model Benchmarks",
-    about: "Methodology & Responsible Use",
+    detector: uploadedName || "Untitled document",
+    history: "History",
+    results: "Model Results",
+    how: "How It Works",
   };
 
   return (
     <div className="tx-app">
+      {loading && (
+        <FullScreenScanner
+          text={text}
+          title={uploadedName || "Untitled document"}
+        />
+      )}
+
       {mobileNavOpen && (
         <div
           onClick={() => setMobileNavOpen(false)}
           style={{
             position: "fixed",
             inset: 0,
-            background: "rgba(17, 24, 39, 0.25)",
+            background: "rgba(20, 20, 19, 0.25)",
             zIndex: 35,
           }}
         />
       )}
 
-      {/* Left Navigation Sidebar */}
-      <aside className={`tx-sidebar ${mobileNavOpen ? "open" : ""}`} aria-label="Workspace navigation">
+      {/* Collapsible Left Navigation Sidebar */}
+      <aside
+        className={`tx-sidebar ${sidebarCollapsed ? "collapsed" : ""} ${mobileNavOpen ? "open" : ""}`}
+        aria-label="Primary navigation"
+      >
         <div>
           <div className="tx-sidebar-brand">
             <img
@@ -149,14 +159,11 @@ export function App(): React.JSX.Element {
               alt="Textora"
               width={28}
               height={28}
-              style={{ borderRadius: "6px", objectFit: "cover" }}
+              style={{ borderRadius: "6px", objectFit: "cover", flexShrink: 0 }}
             />
-            <div style={{ minWidth: 0 }}>
-              <div style={{ fontSize: "15px", fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1.2 }}>
+            <div className="tx-brand-text">
+              <div style={{ fontSize: "15.5px", fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1.2 }}>
                 Textora
-              </div>
-              <div style={{ fontSize: "11px", color: "var(--tx-ink-muted)" }}>
-                AI Text Detector
               </div>
             </div>
           </div>
@@ -166,6 +173,7 @@ export function App(): React.JSX.Element {
               <button
                 key={item.key}
                 type="button"
+                title={sidebarCollapsed ? item.label : undefined}
                 className={`tx-side-link ${navTab === item.key ? "active" : ""}`}
                 onClick={() => {
                   setNavTab(item.key);
@@ -173,42 +181,47 @@ export function App(): React.JSX.Element {
                 }}
               >
                 {item.icon}
-                <span>{item.label}</span>
+                <span className="tx-side-label">{item.label}</span>
               </button>
             ))}
           </nav>
         </div>
 
         <div className="tx-sidebar-footer">
-          <div style={{ display: "flex", alignItems: "center", gap: "7px" }}>
-            <span
+          {modelsReady === false && (
+            <div
+              title="Backend models not loaded — check /api/models/status"
               style={{
-                width: "7px",
-                height: "7px",
-                borderRadius: "50%",
-                background:
-                  modelsReady === true
-                    ? "var(--tx-success)"
-                    : modelsReady === false
-                      ? "var(--tx-warning)"
-                      : "var(--tx-ink-muted)",
-                flexShrink: 0,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: sidebarCollapsed ? "center" : "flex-start",
+                gap: "8px",
+                padding: "6px 10px",
+                fontSize: "12px",
+                color: "var(--tx-warning)",
               }}
-            />
-            <span>
-              {modelsReady === true
-                ? "Both models ready"
-                : modelsReady === false
-                  ? "Models unavailable"
-                  : "Checking models…"}
-            </span>
-          </div>
+            >
+              <span style={{ width: "6px", height: "6px", borderRadius: "50%", background: "var(--tx-warning)", flexShrink: 0 }} />
+              <span className="tx-side-label">Models offline</span>
+            </div>
+          )}
+
+          <button
+            type="button"
+            className="tx-side-link tx-collapse-btn"
+            onClick={() => setSidebarCollapsed((v) => !v)}
+            title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          >
+            {sidebarCollapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
+            <span className="tx-side-label">Collapse</span>
+          </button>
         </div>
       </aside>
 
-      {/* Main Content Shell */}
+      {/* Main Content Area */}
       <div className="tx-main">
-        {/* Top Workspace Toolbar */}
+        {/* Top Workspace Bar */}
         <header className="tx-toolbar">
           <div className="tx-toolbar-group" style={{ minWidth: 0 }}>
             <button
@@ -233,36 +246,37 @@ export function App(): React.JSX.Element {
             >
               {pageTitle[navTab]}
             </span>
-            {navTab === "editor" && (
+            {navTab === "detector" && (
               <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontVariantNumeric: "tabular-nums" }}>
-                {wordCount.toLocaleString()} words · {text.length.toLocaleString()} chars
+                {wordCount.toLocaleString()} words · {text.length.toLocaleString()} / 150,000 chars
               </span>
             )}
           </div>
 
-          {navTab === "editor" && (
+          {navTab === "detector" && (
             <div className="tx-toolbar-group">
-              <div className="tx-segmented" role="tablist" aria-label="Editor view mode">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={editorMode === "write"}
-                  className={editorMode === "write" ? "active" : ""}
-                  onClick={() => setEditorMode("write")}
-                >
-                  Write
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={editorMode === "review"}
-                  className={editorMode === "review" ? "active" : ""}
-                  disabled={!result}
-                  onClick={() => setEditorMode("review")}
-                >
-                  Review
-                </button>
-              </div>
+              {result && (
+                <div className="tx-segmented" role="tablist" aria-label="Editor view mode">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={editorMode === "write"}
+                    className={editorMode === "write" ? "active" : ""}
+                    onClick={() => setEditorMode("write")}
+                  >
+                    Write
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={editorMode === "review"}
+                    className={editorMode === "review" ? "active" : ""}
+                    onClick={() => setEditorMode("review")}
+                  >
+                    Review
+                  </button>
+                </div>
+              )}
 
               <label className="tx-btn-secondary" style={{ cursor: "pointer" }}>
                 <Upload size={13} />
@@ -283,7 +297,7 @@ export function App(): React.JSX.Element {
                 type="button"
                 className="tx-btn-secondary"
                 onClick={() => {
-                  setUploadedName("Sample — Human");
+                  setUploadedName("Human Sample");
                   setText(SAMPLE_HUMAN);
                   setResult(null);
                   setSelectedSentence(null);
@@ -297,7 +311,7 @@ export function App(): React.JSX.Element {
                 type="button"
                 className="tx-btn-secondary"
                 onClick={() => {
-                  setUploadedName("Sample — AI");
+                  setUploadedName("Synthetic Sample");
                   setText(SAMPLE_AI);
                   setResult(null);
                   setSelectedSentence(null);
@@ -325,121 +339,100 @@ export function App(): React.JSX.Element {
                 disabled={loading || !text.trim()}
                 onClick={() => void runAnalysis(text)}
               >
-                {loading ? "Checking…" : "Check Text"}
+                Analyze
               </button>
             </div>
           )}
         </header>
 
         {/* Active View */}
-        {navTab === "editor" && (
-          <div className="tx-workspace">
-            <section
-              className={`tx-editor-pane ${dragActive ? "drop-active" : ""}`}
-              onDragOver={(e) => {
-                e.preventDefault();
-                setDragActive(true);
-              }}
-              onDragLeave={() => setDragActive(false)}
-              onDrop={handleDrop}
-            >
-              {error && (
-                <div
-                  role="alert"
-                  style={{
-                    margin: "14px 24px 0",
-                    padding: "10px 14px",
-                    borderRadius: "var(--tx-radius-sm)",
-                    border: "1px solid var(--tx-error)",
-                    background: "var(--tx-error-soft)",
-                    color: "var(--tx-error)",
-                    fontSize: "13px",
-                  }}
-                >
-                  <strong>Error:</strong> {error}
-                </div>
-              )}
-
-              <div className="tx-editor-inner">
-                {editorMode === "review" && result ? (
-                  <HighlightedDocument
-                    sentences={result.sentences}
-                    selectedIndex={selectedSentence?.index ?? null}
-                    onSelect={(s) => setSelectedSentence(s)}
-                  />
-                ) : (
-                  <textarea
-                    className="tx-doc-textarea"
-                    value={text}
-                    onChange={(e) => {
-                      const next = e.target.value;
-                      setText(next);
-                      if (!next.trim()) {
-                        setUploadedName(null);
-                        setResult(null);
-                        setSelectedSentence(null);
-                        setError(null);
-                      }
+        {navTab === "detector" && (
+          <div className="tx-workspace tx-page-enter">
+            <div className="tx-editor-stage">
+              <section
+                className={`tx-doc-sheet ${dragActive ? "drop-active" : ""}`}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setDragActive(true);
+                }}
+                onDragLeave={() => setDragActive(false)}
+                onDrop={handleDrop}
+              >
+                {error && (
+                  <div
+                    role="alert"
+                    style={{
+                      margin: "16px 28px 0",
+                      padding: "10px 14px",
+                      borderRadius: "var(--tx-radius-sm)",
+                      border: "1px solid var(--tx-error)",
+                      background: "var(--tx-error-soft)",
+                      color: "var(--tx-error)",
+                      fontSize: "13px",
                     }}
-                    placeholder="Start writing or paste English prose (minimum 40 words, up to 150,000 characters). You can also drag and drop a .docx, .pdf, .txt, or .md file here."
-                  />
+                  >
+                    <strong>Error:</strong> {error}
+                  </div>
                 )}
-              </div>
 
-              <div className="tx-editor-statusbar">
-                <label style={{ display: "inline-flex", alignItems: "center", gap: "7px", cursor: "pointer", userSelect: "none" }}>
-                  <input
-                    type="checkbox"
-                    checked={saveToHistory}
-                    onChange={(e) => setSaveToHistory(e.target.checked)}
-                    style={{ accentColor: "var(--tx-orange)", cursor: "pointer" }}
-                  />
-                  Save checks to local history
-                </label>
+                <div className="tx-doc-body">
+                  {editorMode === "review" && result ? (
+                    <HighlightedDocument
+                      sentences={result.sentences}
+                      selectedIndex={selectedSentence?.index ?? null}
+                      onSelect={(s) => setSelectedSentence(s)}
+                    />
+                  ) : (
+                    <textarea
+                      className="tx-doc-textarea"
+                      value={text}
+                      onChange={(e) => {
+                        const next = e.target.value;
+                        setText(next);
+                        if (!next.trim()) {
+                          setUploadedName(null);
+                          setResult(null);
+                          setSelectedSentence(null);
+                          setError(null);
+                        }
+                      }}
+                      placeholder="Start writing or paste English prose (minimum 40 words, up to 150,000 characters). You can also drag and drop a .docx, .pdf, .txt, or .md file onto this page."
+                    />
+                  )}
+                </div>
 
-                <span style={{ color: wordCount > 0 && wordCount < 40 ? "var(--tx-warning)" : "var(--tx-ink-muted)" }}>
-                  {wordCount > 0 && wordCount < 40
-                    ? `Add ${40 - wordCount} more words for a full check (min 40)`
-                    : "Supports .docx, .pdf, .txt, .md (max 5 MB / 150,000 chars)"}
-                </span>
-              </div>
-            </section>
+                <div className="tx-doc-footer">
+                  <label style={{ display: "inline-flex", alignItems: "center", gap: "7px", cursor: "pointer", userSelect: "none" }}>
+                    <input
+                      type="checkbox"
+                      checked={saveToHistory}
+                      onChange={(e) => setSaveToHistory(e.target.checked)}
+                      style={{ accentColor: "var(--tx-orange)", cursor: "pointer" }}
+                    />
+                    Save to history
+                  </label>
+
+                  <span style={{ color: wordCount > 0 && wordCount < 40 ? "var(--tx-warning)" : "var(--tx-ink-muted)" }}>
+                    {wordCount > 0 && wordCount < 40
+                      ? `Add ${40 - wordCount} more words for full analysis (min 40)`
+                      : "Supports .docx, .pdf, .txt, .md (max 5 MB / 150,000 chars)"}
+                  </span>
+                </div>
+              </section>
+            </div>
 
             <AnalysisInspector
-              loading={loading}
               data={result}
               selectedSentence={selectedSentence}
             />
           </div>
         )}
 
-        {navTab === "breakdown" && (
-          <main className="tx-subpage">
-            <div>
-              <h1 style={{ margin: 0, fontSize: "22px", fontWeight: 700, letterSpacing: "-0.02em" }}>
-                Signal Breakdown
-              </h1>
-              <p style={{ margin: "4px 0 0", fontSize: "13.5px", color: "var(--tx-ink-secondary)" }}>
-                Detailed breakdown of how writing style, word patterns, and sentence consistency scored on the current document.
-              </p>
-            </div>
-            {result ? (
-              <AgentComparisonCard data={result} />
-            ) : (
-              <section className="tx-card">
-                <p style={{ margin: 0, color: "var(--tx-ink-secondary)" }}>
-                  Check a document in the <strong>Editor</strong> first to inspect its signal breakdown.
-                </p>
-              </section>
-            )}
-          </main>
-        )}
-
         {navTab === "history" && (
-          <main className="tx-subpage">
+          <main key="history" className="tx-subpage tx-page-enter">
             <div>
               <h1 style={{ margin: 0, fontSize: "22px", fontWeight: 700, letterSpacing: "-0.02em" }}>
-                Scan History
+                History
               </h1>
               <p style={{ margin: "4px 0 0", fontSize: "13.5px", color: "var(--tx-ink-secondary)" }}>
                 Recent checks stored locally in SQLite (SHA-256 hashes and short previews only — full text is never saved).
@@ -449,11 +442,11 @@ export function App(): React.JSX.Element {
           </main>
         )}
 
-        {navTab === "benchmarks" && (
-          <main className="tx-subpage">
+        {navTab === "results" && (
+          <main key="results" className="tx-subpage tx-page-enter">
             <div>
               <h1 style={{ margin: 0, fontSize: "22px", fontWeight: 700, letterSpacing: "-0.02em" }}>
-                Model Benchmarks
+                Model Results
               </h1>
               <p style={{ margin: "4px 0 0", fontSize: "13.5px", color: "var(--tx-ink-secondary)" }}>
                 Measured performance on locked, group-disjoint evaluation datasets.
@@ -463,14 +456,14 @@ export function App(): React.JSX.Element {
           </main>
         )}
 
-        {navTab === "about" && (
-          <main className="tx-subpage">
+        {navTab === "how" && (
+          <main key="how" className="tx-subpage tx-page-enter">
             <div>
               <h1 style={{ margin: 0, fontSize: "22px", fontWeight: 700, letterSpacing: "-0.02em" }}>
-                Methodology &amp; Responsible Use
+                How It Works
               </h1>
               <p style={{ margin: "4px 0 0", fontSize: "13.5px", color: "var(--tx-ink-secondary)" }}>
-                How Textora evaluates text locally and what its probabilities mean.
+                How Textora evaluates text locally and how to interpret its results responsibly.
               </p>
             </div>
             <div className="tx-grid-2">
@@ -487,7 +480,7 @@ export function App(): React.JSX.Element {
                   Responsible Interpretation
                 </h2>
                 <p style={{ margin: 0, fontSize: "13.5px", color: "var(--tx-ink-secondary)", lineHeight: 1.6 }}>
-                  Submitted text is processed locally and never sent to external LLMs. Calibrated probabilities measure pattern similarity on English prose (≥ 40 words) and should never be treated as standalone proof of authorship or the exact fraction of AI-written words.
+                  Submitted text is processed locally and never sent to external LLMs. Calibrated probabilities measure pattern similarity on English prose (≥ 40 words) and should never be treated as proof of authorship or the exact percentage of AI-written words.
                 </p>
               </section>
             </div>
