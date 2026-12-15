@@ -52,32 +52,32 @@ export function MetricsDashboard(): React.JSX.Element {
       {combined && (
         <div className="tx-grid-3">
           <section className="tx-card-accent tx-stagger-1">
-            <div style={{ fontSize: "12px", opacity: 0.9 }}>Combined ROC-AUC</div>
+            <div style={{ fontSize: "12px", opacity: 0.9 }}>Overall model score (ROC-AUC)</div>
             <div style={{ fontSize: "30px", fontWeight: 700, marginTop: "4px" }}>
               {combined.langgraph_coordinator.roc_auc.toFixed(4)}
             </div>
             <div style={{ fontSize: "12px", opacity: 0.9, marginTop: "2px" }}>
-              Coordinated multi-agent score
+              Score from both models working together
             </div>
           </section>
 
           <section className="tx-card tx-stagger-2">
-            <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>Human False-Positive Rate</div>
+            <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>Human text flagged as AI</div>
             <div style={{ fontSize: "30px", fontWeight: 700, marginTop: "4px" }}>
               {(combined.langgraph_coordinator.human_fpr * 100).toFixed(2)}%
             </div>
             <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "2px" }}>
-              Measured on locked human test prose
+              Measured on held-out human-written samples
             </div>
           </section>
 
           <section className="tx-card tx-stagger-3">
-            <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>Locked Test Corpus</div>
+            <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>Test samples</div>
             <div style={{ fontSize: "30px", fontWeight: 700, marginTop: "4px" }}>
               {combined.n_samples.toLocaleString()}
             </div>
             <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "2px" }}>
-              Group-disjoint DAIGT V2 + HC3
+              DAIGT V2 and HC3 datasets
             </div>
           </section>
         </div>
@@ -86,13 +86,13 @@ export function MetricsDashboard(): React.JSX.Element {
       {/* Dataset & Language Coverage */}
       <div className="tx-grid-2">
         <section className="tx-card tx-stagger-1">
-          <h3 style={{ margin: "0 0 6px", fontSize: "15px", fontWeight: 600 }}>Dataset Coverage</h3>
+          <h3 style={{ margin: "0 0 6px", fontSize: "15px", fontWeight: 600 }}>Text used for testing</h3>
           <p style={{ margin: 0, fontSize: "13px", color: "var(--tx-ink-secondary)", lineHeight: 1.55 }}>
             Evaluated on locked, group-disjoint test partitions from <strong>DAIGT V2</strong> (student essays, n=4,486) and <strong>HC3</strong> (Q&A across finance, medicine, Reddit, Wikipedia, n=6,500), with zero prompt or hash overlap.
           </p>
         </section>
         <section className="tx-card tx-stagger-2">
-          <h3 style={{ margin: "0 0 6px", fontSize: "15px", fontWeight: 600 }}>Language & Scope Coverage</h3>
+          <h3 style={{ margin: "0 0 6px", fontSize: "15px", fontWeight: 600 }}>What kinds of text are supported</h3>
           <p style={{ margin: 0, fontSize: "13px", color: "var(--tx-ink-secondary)", lineHeight: 1.55 }}>
             Supports <strong>English prose (≥ 40 words)</strong>. Non-English text, source code, tables, and passages under 40 words are routed to Uncertain rather than scored.
           </p>
@@ -103,10 +103,10 @@ export function MetricsDashboard(): React.JSX.Element {
       {combined && (
         <section className="tx-card tx-stagger-2">
           <h3 style={{ margin: "0 0 4px", fontSize: "15px", fontWeight: 600 }}>
-            Model Comparison — Combined Cross-Dataset Test
+            Compare the models
           </h3>
           <p style={{ margin: "0 0 16px", fontSize: "12.5px", color: "var(--tx-ink-secondary)" }}>
-            Individual detectors vs. coordinated multi-agent decision engine on ROC-AUC and Human False-Positive Rate.
+            Individual detectors vs. coordinated multi-agent decision engine on ROC-AUC and Human text flagged as AI.
           </p>
           <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
             {[
@@ -141,10 +141,10 @@ export function MetricsDashboard(): React.JSX.Element {
       {/* Detailed Metrics Table */}
       <section className="tx-card tx-stagger-3">
         <h3 style={{ margin: "0 0 4px", fontSize: "15px", fontWeight: 600 }}>
-          Locked Test-Set Evaluation Matrix
+          Full test results
         </h3>
         <p style={{ margin: "0 0 14px", fontSize: "12.5px", color: "var(--tx-ink-secondary)" }}>
-          All figures are loaded directly from serialized evaluation reports.
+          Figures are taken from the saved test reports.
         </p>
 
         {!matrix ? (
