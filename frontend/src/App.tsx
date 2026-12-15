@@ -14,14 +14,14 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { analyzeText, extractTextFromFile, fetchHistory } from "./api/client";
+import React, { useMemo, useState } from "react";
+import { analyzeText, extractTextFromFile } from "./api/client";
 import { FullScreenScanner } from "./components/FullScreenScanner";
 import { HistoryPanel } from "./components/HistoryPanel";
 import { HowItWorks } from "./components/HowItWorks";
 import { MetricsDashboard } from "./components/MetricsDashboard";
 import { ResultsReport } from "./components/ResultsReport";
-import type { AnalyzeResponse, HistoryItem, SentenceHighlight } from "./types/api";
+import type { AnalyzeResponse, SentenceHighlight } from "./types/api";
 
 type NavTab = "detector" | "history" | "results" | "how";
 type EditorMode = "write" | "upload";
@@ -62,12 +62,6 @@ async function enforceMinDuration(startedAt: number): Promise<void> {
   }
 }
 
-function recentVerdictMeta(verdict: string): { label: string; color: string } {
-  if (verdict === "ai_generated") return { label: "AI-Leaning", color: "var(--tx-error)" };
-  if (verdict === "human_written") return { label: "Human-Leaning", color: "var(--tx-teal)" };
-  return { label: "Uncertain", color: "var(--tx-warning)" };
-}
-
 export function App(): React.JSX.Element {
   const [navTab, setNavTab] = useState<NavTab>("detector");
   const [editorMode, setEditorMode] = useState<EditorMode>("write");
@@ -82,17 +76,6 @@ export function App(): React.JSX.Element {
   const [result, setResult] = useState<AnalyzeResponse | null>(null);
   const [selectedSentence, setSelectedSentence] = useState<SentenceHighlight | null>(null);
   const [saveToHistory, setSaveToHistory] = useState(true);
-  const [recentScans, setRecentScans] = useState<HistoryItem[]>([]);
-
-  const loadRecent = useCallback(() => {
-    fetchHistory()
-      .then((items) => setRecentScans(items.slice(0, 3)))
-      .catch(() => setRecentScans([]));
-  }, []);
-
-  useEffect(() => {
-    loadRecent();
-  }, [loadRecent]);
 
   const telemetry = useMemo(() => {
     const trimmed = text.trim();
@@ -139,7 +122,6 @@ export function App(): React.JSX.Element {
       if (data.sentences.length > 0) {
         setSelectedSentence(data.sentences[0]);
       }
-      if (saveToHistory) loadRecent();
     } catch (e) {
       await enforceMinDuration(startedAt);
       setError(e instanceof Error ? e.message : "Analysis failed.");
@@ -178,7 +160,6 @@ export function App(): React.JSX.Element {
       if (data.sentences.length > 0) {
         setSelectedSentence(data.sentences[0]);
       }
-      if (saveToHistory) loadRecent();
     } catch (e) {
       await enforceMinDuration(startedAt);
       setError(e instanceof Error ? e.message : "Analysis failed.");
@@ -286,7 +267,6 @@ export function App(): React.JSX.Element {
                     onClick={() => {
                       setNavTab(item.key);
                       setMobileNavOpen(false);
-                      if (item.key === "detector") loadRecent();
                     }}
                   >
                     {isActive && (
@@ -350,10 +330,7 @@ export function App(): React.JSX.Element {
                 filename={uploadedName}
                 selectedSentence={selectedSentence}
                 onSelectSentence={setSelectedSentence}
-                onBackToEditor={() => {
-                  setResult(null);
-                  loadRecent();
-                }}
+                onBackToEditor={() => setResult(null)}
               />
             ) : (
               <motion.main
@@ -693,65 +670,6 @@ export function App(): React.JSX.Element {
                     </button>
                   </div>
                 </section>
-
-                {/* Quiet Recent Checks Strip (shown only when saved history exists) */}
-                {recentScans.length > 0 && (
-                  <div style={{ display: "flex", flexDirection: "column", gap: "8px", marginTop: "4px" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "12.5px", color: "var(--tx-ink-muted)" }}>
-                      <span style={{ fontWeight: 600 }}>Recent Scans</span>
-                      <button
-                        type="button"
-                        onClick={() => setNavTab("history")}
-                        style={{
-                          border: "none",
-                          background: "transparent",
-                          color: "var(--tx-accent)",
-                          fontFamily: "var(--tx-font)",
-                          fontSize: "12.5px",
-                          fontWeight: 600,
-                          cursor: "pointer",
-                          padding: 0,
-                        }}
-                      >
-                        View all →
-                      </button>
-                    </div>
-                    <div className="tx-grid-3" style={{ gap: "12px" }}>
-                      {recentScans.map((item) => {
-                        const meta = recentVerdictMeta(item.verdict);
-                        return (
-                          <div
-                            key={item.request_id}
-                            className="tx-card"
-                            style={{ padding: "12px 14px", display: "flex", flexDirection: "column", gap: "6px" }}
-                          >
-                            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "12px" }}>
-                              <span style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontWeight: 600 }}>
-                                <span style={{ width: "7px", height: "7px", borderRadius: "50%", background: meta.color }} />
-                                {meta.label}
-                              </span>
-                              <span style={{ fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
-                                {item.percent_ai !== null ? `${item.percent_ai.toFixed(1)}%` : "—"}
-                              </span>
-                            </div>
-                            <div
-                              style={{
-                                fontSize: "12px",
-                                color: "var(--tx-ink-secondary)",
-                                overflow: "hidden",
-                                textOverflow: "ellipsis",
-                                whiteSpace: "nowrap",
-                              }}
-                              title={item.preview}
-                            >
-                              {item.preview || "—"}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
               </motion.main>
             ))}
 
