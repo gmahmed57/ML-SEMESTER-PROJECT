@@ -27,7 +27,26 @@ type NavTab = "detector" | "history" | "results" | "how";
 type EditorMode = "write" | "upload";
 
 const MIN_SCAN_MS = 5000;
+const MAX_CALIBRATED_WORDS = 1500;
 const EASE = [0.22, 1, 0.36, 1] as const;
+
+function countWords(value: string): number {
+  const trimmed = value.trim();
+  return trimmed ? (trimmed.match(/[A-Za-z0-9']+/g)?.length ?? 0) : 0;
+}
+
+function sliceToMaxWords(value: string, maxWords: number): string {
+  let seen = 0;
+  const re = /[A-Za-z0-9']+/g;
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(value)) !== null) {
+    seen += 1;
+    if (seen === maxWords) {
+      return value.slice(0, match.index + match[0].length).trimEnd();
+    }
+  }
+  return value;
+}
 
 const SAMPLE_AI =
   "In contemporary society, artificial intelligence plays an increasingly pivotal role in transforming communication, education, and economic productivity. Furthermore, it is important to note that these technological advancements offer both remarkable opportunities and complex ethical challenges. Consequently, stakeholders must carefully evaluate regulatory frameworks while fostering sustainable innovation across global communities.";
@@ -77,7 +96,7 @@ export function App(): React.JSX.Element {
 
   const telemetry = useMemo(() => {
     const trimmed = text.trim();
-    const words = trimmed ? (trimmed.match(/[A-Za-z0-9']+/g)?.length ?? 0) : 0;
+    const words = countWords(text);
     const sentences = trimmed
       ? trimmed.split(/[.!?]+(?:\s|$)/).filter((s) => s.trim().length > 0).length
       : 0;
@@ -91,6 +110,13 @@ export function App(): React.JSX.Element {
     return { words, sentences, readLabel };
   }, [text]);
 
+  const overWordLimit = telemetry.words > MAX_CALIBRATED_WORDS;
+
+  const trimToLimit = () => {
+    setText((prev) => sliceToMaxWords(prev, MAX_CALIBRATED_WORDS));
+    setError(null);
+  };
+
   const clearEditor = () => {
     setText("");
     setUploadedName(null);
@@ -101,7 +127,7 @@ export function App(): React.JSX.Element {
   };
 
   const runAnalysis = async (passage: string) => {
-    if (!passage.trim()) return;
+    if (!passage.trim() || countWords(passage) > MAX_CALIBRATED_WORDS) return;
     setError(null);
     setLoading(true);
     setSelectedSentence(null);
@@ -124,14 +150,28 @@ export function App(): React.JSX.Element {
 
   const handleFile = async (file: File) => {
     setError(null);
-    setLoading(true);
     setSelectedSentence(null);
+    let extracted: { filename: string; text: string };
+    try {
+      extracted = await extractTextFromFile(file);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not read uploaded document.");
+      return;
+    }
+
+    setUploadedName(extracted.filename);
+    setText(extracted.text);
+    setEditorMode("write");
+
+    const nWords = countWords(extracted.text);
+    if (nWords > MAX_CALIBRATED_WORDS) {
+      setResult(null);
+      return;
+    }
+
+    setLoading(true);
     const startedAt = performance.now();
     try {
-      const extracted = await extractTextFromFile(file);
-      setUploadedName(extracted.filename);
-      setText(extracted.text);
-      setEditorMode("write");
       const data = await analyzeText(extracted.text, saveToHistory);
       await enforceMinDuration(startedAt);
       setResult(data);
@@ -141,7 +181,7 @@ export function App(): React.JSX.Element {
       if (saveToHistory) loadRecent();
     } catch (e) {
       await enforceMinDuration(startedAt);
-      setError(e instanceof Error ? e.message : "Could not read uploaded document.");
+      setError(e instanceof Error ? e.message : "Analysis failed.");
     } finally {
       setLoading(false);
     }
@@ -447,9 +487,9 @@ export function App(): React.JSX.Element {
                     <motion.button
                       type="button"
                       className="tx-btn-primary"
-                      whileHover={!loading && text.trim() ? { scale: 1.02 } : undefined}
-                      whileTap={!loading && text.trim() ? { scale: 0.98 } : undefined}
-                      disabled={loading || !text.trim()}
+                      whileHover={!loading && text.trim() && !overWordLimit ? { scale: 1.02 } : undefined}
+                      whileTap={!loading && text.trim() && !overWordLimit ? { scale: 0.98 } : undefined}
+                      disabled={loading || !text.trim() || overWordLimit}
                       onClick={() => void runAnalysis(text)}
                     >
                       <span>Analyze</span>
@@ -481,12 +521,12 @@ export function App(): React.JSX.Element {
                             }
                           }}
                           onKeyDown={(e) => {
-                            if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && text.trim() && !loading) {
+                            if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && text.trim() && !overWordLimit && !loading) {
                               e.preventDefault();
                               void runAnalysis(text);
                             }
                           }}
-                          placeholder="Write or paste English prose here, or drag and drop a .txt, .md, .pdf, or .docx file..."
+                          placeholder="Write or paste English prose here (40 – 1,500 words calibrated range), or drag and drop a .txt, .md, .pdf, or .docx file..."
                         />
                       </motion.div>
                     ) : (
@@ -531,7 +571,7 @@ export function App(): React.JSX.Element {
                           Drop a document here, or click to browse
                         </div>
                         <div style={{ fontSize: "13px", color: "var(--tx-ink-muted)" }}>
-                          Supports .docx, .pdf, .txt, and .md up to 5 MB (150,000 characters)
+                          Supports .docx, .pdf, .txt, and .md · Calibrated for 40 – 1,500 words (max 5 MB)
                         </div>
                         <input
                           type="file"
@@ -549,28 +589,61 @@ export function App(): React.JSX.Element {
 
                   {/* Single-Line Live Telemetry + Save Switch Footer */}
                   <div className="tx-doc-footer">
-                    <div style={{ display: "flex", alignItems: "center", gap: "14px", flexWrap: "wrap", fontVariantNumeric: "tabular-nums" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap", fontVariantNumeric: "tabular-nums" }}>
                       <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
                         <span
                           style={{
                             width: "7px",
                             height: "7px",
                             borderRadius: "50%",
-                            background: telemetry.words >= 40 ? "var(--tx-teal)" : telemetry.words > 0 ? "var(--tx-warning)" : "var(--tx-border-strong)",
+                            background: overWordLimit
+                              ? "var(--tx-error)"
+                              : telemetry.words >= 40
+                                ? "var(--tx-teal)"
+                                : telemetry.words > 0
+                                  ? "var(--tx-warning)"
+                                  : "var(--tx-border-strong)",
                           }}
                         />
-                        <strong style={{ color: "var(--tx-ink)" }}>{telemetry.words.toLocaleString()}</strong> words
+                        <strong style={{ color: overWordLimit ? "var(--tx-error)" : "var(--tx-ink)" }}>
+                          {telemetry.words.toLocaleString()}
+                        </strong>{" "}
+                        / {MAX_CALIBRATED_WORDS.toLocaleString()} words
                       </span>
                       <span>·</span>
                       <span>{telemetry.sentences.toLocaleString()} sentences</span>
                       <span>·</span>
-                      <span>{text.length.toLocaleString()} / 150,000 chars</span>
+                      <span>{text.length.toLocaleString()} chars</span>
                       <span>·</span>
                       <span>{telemetry.readLabel}</span>
                       {telemetry.words > 0 && telemetry.words < 40 && (
                         <span style={{ color: "var(--tx-warning)", fontWeight: 500 }}>
                           · Min 40 words ({40 - telemetry.words} more)
                         </span>
+                      )}
+                      {overWordLimit && (
+                        <>
+                          <span style={{ color: "var(--tx-error)", fontWeight: 600 }}>
+                            · Exceeds 1,500-word calibrated limit
+                          </span>
+                          <button
+                            type="button"
+                            onClick={trimToLimit}
+                            style={{
+                              border: "1px solid var(--tx-border-strong)",
+                              background: "var(--tx-surface)",
+                              color: "var(--tx-ink)",
+                              borderRadius: "var(--tx-radius-sm)",
+                              padding: "3px 9px",
+                              fontSize: "12px",
+                              fontWeight: 600,
+                              cursor: "pointer",
+                              fontFamily: "var(--tx-font)",
+                            }}
+                          >
+                            Trim to 1,500 words
+                          </button>
+                        </>
                       )}
                     </div>
 
