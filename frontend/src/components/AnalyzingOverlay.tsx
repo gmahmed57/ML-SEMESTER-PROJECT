@@ -16,10 +16,10 @@ const QUOTES = [
 ];
 
 const STAGES = [
-  "Normalizing text & segmenting sentences",
-  "Extracting stylometric rhythm features",
-  "Scoring lexical n-gram distributions",
-  "Calibrating consensus & sentence signals",
+  "Preparing your text",
+  "Checking writing style",
+  "Checking word patterns",
+  "Comparing the results",
 ];
 
 export function AnalyzingOverlay(): React.JSX.Element {
@@ -65,7 +65,7 @@ export function AnalyzingOverlay(): React.JSX.Element {
 
       <div>
         <div style={{ fontSize: "14px", fontWeight: 600, color: "var(--tx-ink)" }}>
-          Analyzing Document
+          Checking your text…
         </div>
         <div style={{ fontSize: "12.5px", color: "var(--tx-orange)", marginTop: "4px", fontWeight: 500 }}>
           {STAGES[stageIdx]}

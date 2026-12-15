@@ -24,9 +24,9 @@ export function HighlightedDocument({
   };
 
   const formatTier = (label: SentenceHighlight["label"]) => {
-    if (label === "ai_strong") return "High AI Signal";
-    if (label === "ai_moderate") return "Moderate AI Signal";
-    if (label === "human_leaning") return "Human-Leaning Signal";
+    if (label === "ai_strong") return "Strong AI-like pattern";
+    if (label === "ai_moderate") return "Some AI-like patterns";
+    if (label === "human_leaning") return "More human-like patterns";
     return "Neutral";
   };
 
@@ -34,24 +34,24 @@ export function HighlightedDocument({
     <section className="tx-card" style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px" }}>
         <div>
-          <h2 style={{ fontSize: "15.5px", fontWeight: 600, margin: 0 }}>Sentence-Level Analysis</h2>
+          <h2 style={{ fontSize: "15.5px", fontWeight: 600, margin: 0 }}>Check each sentence</h2>
           <p style={{ margin: "2px 0 0", fontSize: "12.5px", color: "var(--tx-ink-secondary)" }}>
-            Select any sentence to inspect its contextual window probability and linguistic signals.
+            Select a sentence to see the writing patterns the model noticed.
           </p>
         </div>
 
         <div style={{ display: "flex", gap: "18px", fontSize: "12.5px", color: "var(--tx-ink-secondary)", flexWrap: "wrap" }}>
           <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
             <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: "var(--tx-error)" }} />
-            High AI Signal (≥70%)
+            Strong AI-like pattern
           </span>
           <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
             <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: "var(--tx-warning)" }} />
-            Moderate AI Signal (50–69%)
+            Some AI-like patterns
           </span>
           <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
             <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: "var(--tx-success)" }} />
-            Human-Leaning (≤35%)
+            More human-like patterns
           </span>
         </div>
       </div>
@@ -104,12 +104,12 @@ export function HighlightedDocument({
             <div style={{ fontSize: "24px", fontWeight: 700, margin: "6px 0 10px" }}>
               {(selected.ai_probability * 100).toFixed(1)}%
               <span style={{ fontSize: "12px", fontWeight: 500, color: "var(--tx-ink-secondary)", marginLeft: "6px" }}>
-                AI probability
+                AI-like score
               </span>
             </div>
 
             <div style={{ fontSize: "12px", fontWeight: 600, color: "var(--tx-ink)", marginBottom: "6px" }}>
-              Linguistic Signals
+              Writing clues
             </div>
             {selected.reasons.length > 0 ? (
               <ul style={{ margin: 0, paddingLeft: "18px", fontSize: "12.5px", color: "var(--tx-ink-secondary)", lineHeight: 1.55 }}>
@@ -119,7 +119,7 @@ export function HighlightedDocument({
               </ul>
             ) : (
               <p style={{ margin: 0, fontSize: "12.5px", color: "var(--tx-ink-muted)" }}>
-                No distinct stylometric or lexical signal recorded for this window.
+                No clear writing pattern was found in this sentence.
               </p>
             )}
           </aside>

@@ -15,27 +15,27 @@ export function AgentComparisonCard({ data }: { data: AnalyzeResponse }): React.
 
   const cards = [
     {
-      name: "Stylometric & Burstiness Patterns",
+      name: "Writing style",
       explanation:
-        "Evaluates sentence-length variance (burstiness), vocabulary richness (TTR, hapax legomena), punctuation cadence, and readability.",
+        "Looks at sentence length, word variety, punctuation, and readability.",
       score: stylo.p_ai !== null ? `${(stylo.p_ai * 100).toFixed(1)}% AI` : "Unavailable",
       pct: stylo.p_ai !== null ? stylo.p_ai * 100 : 0,
       meta: `Model: ${stylo.algorithm} · ${stylo.latency_ms} ms`,
       signals: stylo.reasons,
     },
     {
-      name: "Lexical & N-Gram Patterns",
+      name: "Word patterns",
       explanation:
-        "Evaluates word (1–3) and character (3–5) TF-IDF distributions to detect formulaic transitions and repetitive phrasing.",
+        "Looks at word combinations and repeated phrases across the text.",
       score: ngram.p_ai !== null ? `${(ngram.p_ai * 100).toFixed(1)}% AI` : "Unavailable",
       pct: ngram.p_ai !== null ? ngram.p_ai * 100 : 0,
       meta: `Model: ${ngram.algorithm} · ${ngram.latency_ms} ms`,
       signals: ngram.reasons,
     },
     {
-      name: "Sentence-Level Consistency",
+      name: "Sentence patterns",
       explanation:
-        "Measures how uniformly AI-leaning signals appear across individual 3-sentence contextual windows in the document.",
+        "Checks whether similar patterns appear across different parts of the text.",
       score:
         sentStd !== null
           ? `SD ${(sentStd * 100).toFixed(1)}% (Mean ${(sentMean! * 100).toFixed(1)}%)`
@@ -45,9 +45,9 @@ export function AgentComparisonCard({ data }: { data: AnalyzeResponse }): React.
       signals: [],
     },
     {
-      name: "Model Agreement & Consensus",
+      name: "How the models compare",
       explanation:
-        "Compares calibrated probabilities between the two independent detectors. Large disagreements withhold a single verdict.",
+        "Compares the two model results. If they differ too much, the system does not give one clear verdict.",
       score: data.agreement_status.toUpperCase(),
       pct: data.agreement_delta !== null ? Math.min(100, data.agreement_delta * 100) : 0,
       meta:
@@ -106,9 +106,9 @@ export function AgentComparisonCard({ data }: { data: AnalyzeResponse }): React.
       {data.sentences.length > 0 && (
         <section className="tx-card tx-stagger-2" style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <h3 style={{ margin: 0, fontSize: "15px", fontWeight: 600 }}>Per-Sentence Probability Distribution</h3>
+            <h3 style={{ margin: 0, fontSize: "15px", fontWeight: 600 }}>Scores across sentences</h3>
             <span style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>
-              {data.sentences.length} windows
+              {data.sentences.length} sentences
             </span>
           </div>
           <div style={{ display: "flex", alignItems: "flex-end", gap: "6px", height: "84px", paddingTop: "8px" }}>
