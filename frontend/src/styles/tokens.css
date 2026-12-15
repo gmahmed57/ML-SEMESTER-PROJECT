@@ -620,8 +620,8 @@ body {
 }
 
 .tx-kpi-card:hover {
-  border-color: var(--tx-border-strong);
-  box-shadow: 0 6px 18px rgba(17, 24, 39, 0.06);
+  border-color: rgba(80, 101, 232, 0.42);
+  box-shadow: 0 6px 18px rgba(80, 101, 232, 0.08);
 }
 
 .tx-kpi-head {

@@ -1,6 +1,6 @@
-import { motion } from "framer-motion";
+import { animate, motion, useMotionValue } from "framer-motion";
 import { Activity, ArrowLeft, Check, FileDown, FileText, GitCompare, ShieldCheck } from "lucide-react";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import type { AnalyzeResponse, SentenceHighlight } from "../types/api";
 import { downloadAssessmentPdf, type SentenceFilter } from "../utils/pdfReport";
 import { AgentComparisonCard } from "./AgentComparisonCard";
@@ -15,6 +15,27 @@ interface ResultsReportProps {
 }
 
 const EASE = [0.22, 1, 0.36, 1] as const;
+
+function AnimatedPercent({ value }: { value: number | null }): React.JSX.Element {
+  const mv = useMotionValue(0);
+  const [display, setDisplay] = useState(value !== null ? "0.0%" : "—");
+
+  useEffect(() => {
+    if (value === null) {
+      setDisplay("—");
+      return;
+    }
+    mv.set(0);
+    const controls = animate(mv, value, {
+      duration: 0.65,
+      ease: EASE,
+      onUpdate: (latest) => setDisplay(`${latest.toFixed(1)}%`),
+    });
+    return () => controls.stop();
+  }, [value, mv]);
+
+  return <>{display}</>;
+}
 
 export function ResultsReport({
   data,
@@ -131,27 +152,50 @@ export function ResultsReport({
           whileHover={{ y: -2 }}
           transition={{ duration: 0.22, delay: 0.04, ease: EASE }}
           className="tx-kpi-card"
+          style={{ borderTop: `3px solid ${verdictTone}` }}
         >
           <div className="tx-kpi-head">
             <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>
               AI-Like Probability
             </span>
-            <span
-              className="tx-kpi-icon"
-              style={{
-                background: data.verdict === "ai_generated" ? "var(--tx-error-soft)" : data.verdict === "human_written" ? "var(--tx-teal-soft)" : "var(--tx-warning-soft)",
-                color: verdictTone,
-              }}
-            >
-              <Activity size={16} />
+            <span style={{ position: "relative", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+              {data.verdict === "ai_generated" && (
+                <motion.span
+                  aria-hidden="true"
+                  initial={{ scale: 0.85, opacity: 0.65 }}
+                  animate={{ scale: 1.55, opacity: 0 }}
+                  transition={{ duration: 0.85, ease: EASE, repeat: 1 }}
+                  style={{
+                    position: "absolute",
+                    inset: 0,
+                    borderRadius: "9px",
+                    border: "2px solid var(--tx-error)",
+                    pointerEvents: "none",
+                  }}
+                />
+              )}
+              <span
+                className="tx-kpi-icon"
+                style={{
+                  background: data.verdict === "ai_generated" ? "var(--tx-error-soft)" : data.verdict === "human_written" ? "var(--tx-teal-soft)" : "var(--tx-warning-soft)",
+                  color: verdictTone,
+                }}
+              >
+                <Activity size={16} />
+              </span>
             </span>
           </div>
           <div style={{ fontSize: "28px", fontWeight: 700, color: verdictTone, letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>
-            {pct !== null ? `${pct.toFixed(1)}%` : "—"}
+            <AnimatedPercent value={pct} />
           </div>
           <div>
             <div style={{ height: "4px", borderRadius: "999px", background: "var(--tx-surface-subtle)", overflow: "hidden", marginBottom: "6px" }}>
-              <div style={{ width: `${pct ?? 0}%`, height: "100%", background: verdictTone, borderRadius: "999px" }} />
+              <motion.div
+                initial={{ width: 0 }}
+                animate={{ width: `${pct ?? 0}%` }}
+                transition={{ duration: 0.65, ease: EASE }}
+                style={{ height: "100%", background: verdictTone, borderRadius: "999px" }}
+              />
             </div>
             <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>
               Classification: <strong>{verdictTitle}</strong>
@@ -175,11 +219,16 @@ export function ResultsReport({
             </span>
           </div>
           <div style={{ fontSize: "28px", fontWeight: 700, color: "var(--tx-ink)", letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>
-            {humanPct !== null ? `${humanPct.toFixed(1)}%` : "—"}
+            <AnimatedPercent value={humanPct} />
           </div>
           <div>
             <div style={{ height: "4px", borderRadius: "999px", background: "var(--tx-surface-subtle)", overflow: "hidden", marginBottom: "6px" }}>
-              <div style={{ width: `${humanPct ?? 0}%`, height: "100%", background: "var(--tx-teal)", borderRadius: "999px" }} />
+              <motion.div
+                initial={{ width: 0 }}
+                animate={{ width: `${humanPct ?? 0}%` }}
+                transition={{ duration: 0.65, ease: EASE }}
+                style={{ height: "100%", background: "var(--tx-teal)", borderRadius: "999px" }}
+              />
             </div>
             <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>
               Complement of calibrated score
