@@ -48,7 +48,7 @@ function sliceToMaxWords(value: string, maxWords: number): string {
   return value;
 }
 
-const SAMPLE_AI = `# **The Power of Small Habits in Achieving Success**
+const SAMPLE_AI = `The Power of Small Habits in Achieving Success
 
 Success is often considered the result of extraordinary talent, intelligence, or luck. However, the reality is that most successful people achieve their goals through small, consistent actions repeated over a long period. A person does not become successful overnight. Instead, success is built through discipline, patience, determination, and the willingness to improve every day.
 
