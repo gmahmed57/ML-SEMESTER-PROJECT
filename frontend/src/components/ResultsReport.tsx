@@ -363,29 +363,9 @@ export function ResultsReport({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => void handleDownloadPdf()}
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: "8px",
-              height: "38px",
-              width: "100%",
-              border: "none",
-              borderRadius: "var(--tx-radius-sm)",
-              background: "#ffffff",
-              color: "var(--tx-ink)",
-              fontFamily: "var(--tx-font)",
-              fontSize: "13px",
-              fontWeight: 600,
-              cursor: "pointer",
-            }}
-          >
-            {downloaded ? <Check size={15} color="var(--tx-teal)" /> : <FileDown size={15} />}
-            {downloaded ? "PDF Report Saved" : "Download Formatted PDF"}
-          </button>
+          <div style={{ fontSize: "12px", opacity: 0.9, lineHeight: 1.55 }}>
+            Threshold rule: ≥90% AI-Leaning, ≤10% Human-Leaning; intermediate or conflicting scores report Uncertain.
+          </div>
         </section>
       </div>
 

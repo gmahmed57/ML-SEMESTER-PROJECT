@@ -1,56 +1,11 @@
 import { motion } from "framer-motion";
 import { Award, Database, GitMerge, ShieldCheck, Sliders, Target } from "lucide-react";
 import React, { useState } from "react";
+import { ConfusionMatrixCard } from "./ConfusionMatrixCard";
 
 type SectionKey = "agent1" | "agent2" | "coordinator";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
-
-function ConfusionGrid({
-  tn,
-  fp,
-  fn,
-  tp,
-}: {
-  tn: number;
-  fp: number;
-  fn: number;
-  tp: number;
-}): React.JSX.Element {
-  return (
-    <div className="tx-table-wrap">
-      <table className="tx-table">
-        <thead>
-          <tr>
-            <th>Actual / Predicted</th>
-            <th style={{ textAlign: "right" }}>Human</th>
-            <th style={{ textAlign: "right" }}>AI</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td style={{ fontWeight: 600 }}>Human</td>
-            <td style={{ textAlign: "right", fontWeight: 700, color: "var(--tx-teal)", background: "var(--tx-teal-soft)", fontVariantNumeric: "tabular-nums" }}>
-              {tn.toLocaleString()}
-            </td>
-            <td style={{ textAlign: "right", fontWeight: 600, color: "var(--tx-error)", background: "var(--tx-error-soft)", fontVariantNumeric: "tabular-nums" }}>
-              {fp.toLocaleString()}
-            </td>
-          </tr>
-          <tr>
-            <td style={{ fontWeight: 600 }}>AI</td>
-            <td style={{ textAlign: "right", fontWeight: 600, color: "var(--tx-warning)", background: "var(--tx-warning-soft)", fontVariantNumeric: "tabular-nums" }}>
-              {fn.toLocaleString()}
-            </td>
-            <td style={{ textAlign: "right", fontWeight: 700, color: "var(--tx-accent)", background: "var(--tx-surface-blue)", fontVariantNumeric: "tabular-nums" }}>
-              {tp.toLocaleString()}
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  );
-}
 
 export function HowItWorks(): React.JSX.Element {
   const [active, setActive] = useState<SectionKey>("agent1");
@@ -149,15 +104,14 @@ export function HowItWorks(): React.JSX.Element {
 
           {/* Row 2: 2-Column Main Analytics Bento */}
           <div className="tx-bento-main">
-            <section className="tx-card" style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
-              <div>
-                <h2 style={{ margin: 0, fontSize: "16px", fontWeight: 600 }}>Primary Test Confusion Matrix (DAIGT V2)</h2>
-                <p style={{ margin: "3px 0 0", fontSize: "12.5px", color: "var(--tx-ink-muted)" }}>
-                  Evaluates structural and stylistic characteristics rather than relying only on individual words.
-                </p>
-              </div>
-              <ConfusionGrid tn={2620} fp={117} fn={109} tp={1640} />
-            </section>
+            <ConfusionMatrixCard
+              title="Primary Test Confusion Matrix (DAIGT V2)"
+              subtitle="Threshold 0.50 · 4,486 locked test samples"
+              tn={2620}
+              fp={117}
+              fn={109}
+              tp={1640}
+            />
 
             <section
               style={{
@@ -247,15 +201,14 @@ export function HowItWorks(): React.JSX.Element {
 
           {/* Row 2: 2-Column Main Analytics Bento */}
           <div className="tx-bento-main">
-            <section className="tx-card" style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
-              <div>
-                <h2 style={{ margin: 0, fontSize: "16px", fontWeight: 600 }}>Primary Test Confusion Matrix (HC3)</h2>
-                <p style={{ margin: "3px 0 0", fontSize: "12.5px", color: "var(--tx-ink-muted)" }}>
-                  Examines word and character TF-IDF n-gram statistical distributions.
-                </p>
-              </div>
-              <ConfusionGrid tn={3883} fp={20} fn={12} tp={2585} />
-            </section>
+            <ConfusionMatrixCard
+              title="Primary Test Confusion Matrix (HC3)"
+              subtitle="Threshold 0.50 · 6,500 locked test samples"
+              tn={3883}
+              fp={20}
+              fn={12}
+              tp={2585}
+            />
 
             <section
               style={{

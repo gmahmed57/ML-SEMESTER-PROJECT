@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { Award, Database, Gauge, ShieldCheck } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { fetchModelsStatus } from "../api/client";
+import { ConfusionMatrixCard } from "./ConfusionMatrixCard";
 
 interface MetricsBlock {
   n_samples: number;
@@ -37,59 +38,6 @@ const PARTITION_LABELS: Record<PartitionKey, string> = {
   combined_test: "Combined (10,986)",
 };
 
-function ConfusionMatrixCard({
-  title,
-  m,
-}: {
-  title: string;
-  m: MetricsBlock;
-}): React.JSX.Element {
-  return (
-    <div className="tx-card" style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "8px" }}>
-        <div style={{ fontSize: "14px", fontWeight: 600 }}>{title}</div>
-        <span style={{ fontSize: "11.5px", color: "var(--tx-ink-muted)" }}>
-          Threshold {m.threshold !== undefined ? m.threshold.toFixed(2) : "0.50"} · n={m.n_samples.toLocaleString()}
-        </span>
-      </div>
-
-      <table className="tx-table">
-        <thead>
-          <tr>
-            <th>Actual / Predicted</th>
-            <th style={{ textAlign: "right" }}>Predicted Human</th>
-            <th style={{ textAlign: "right" }}>Predicted AI</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td style={{ fontWeight: 600 }}>Actual Human</td>
-            <td style={{ textAlign: "right", fontWeight: 700, color: "var(--tx-teal)", background: "var(--tx-teal-soft)", fontVariantNumeric: "tabular-nums" }}>
-              {m.tn.toLocaleString()}
-              <div style={{ fontSize: "10.5px", fontWeight: 500 }}>True Negative</div>
-            </td>
-            <td style={{ textAlign: "right", fontWeight: 600, color: "var(--tx-error)", background: "var(--tx-error-soft)", fontVariantNumeric: "tabular-nums" }}>
-              {m.fp.toLocaleString()}
-              <div style={{ fontSize: "10.5px", fontWeight: 500 }}>False Positive</div>
-            </td>
-          </tr>
-          <tr>
-            <td style={{ fontWeight: 600 }}>Actual AI</td>
-            <td style={{ textAlign: "right", fontWeight: 600, color: "var(--tx-warning)", background: "var(--tx-warning-soft)", fontVariantNumeric: "tabular-nums" }}>
-              {m.fn.toLocaleString()}
-              <div style={{ fontSize: "10.5px", fontWeight: 500 }}>False Negative</div>
-            </td>
-            <td style={{ textAlign: "right", fontWeight: 700, color: "var(--tx-accent)", background: "var(--tx-surface-blue)", fontVariantNumeric: "tabular-nums" }}>
-              {m.tp.toLocaleString()}
-              <div style={{ fontSize: "10.5px", fontWeight: 500 }}>True Positive</div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
 export function MetricsDashboard(): React.JSX.Element {
   const [matrix, setMatrix] = useState<Record<PartitionKey, EvalMatrixRow> | null>(null);
   const [partition, setPartition] = useState<PartitionKey>("combined_test");
@@ -114,12 +62,41 @@ export function MetricsDashboard(): React.JSX.Element {
   const combined = matrix?.combined_test;
 
   return (
-    <motion.div
+    <motion.main
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.28, ease: EASE }}
-      style={{ display: "flex", flexDirection: "column", gap: "20px" }}
+      className="tx-subpage"
     >
+      {/* Top Page Header + Single Global Partition Selector */}
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: "14px" }}>
+        <div>
+          <h1 style={{ margin: 0, fontSize: "24px", fontWeight: 700, letterSpacing: "-0.02em" }}>
+            Model Results
+          </h1>
+          <p style={{ margin: "6px 0 0", fontSize: "14px", color: "var(--tx-ink-secondary)" }}>
+            Evaluation metrics, confusion matrices, and cross-dataset comparisons from saved test reports.
+          </p>
+        </div>
+
+        {matrix && (
+          <div className="tx-segmented" role="tablist" aria-label="Evaluation dataset partition">
+            {(Object.keys(PARTITION_LABELS) as PartitionKey[]).map((key) => (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={partition === key}
+                className={partition === key ? "active" : ""}
+                onClick={() => setPartition(key)}
+              >
+                {PARTITION_LABELS[key]}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
       {error && (
         <div className="tx-card" role="alert" style={{ borderColor: "var(--tx-error)", color: "var(--tx-error)" }}>
           {error}
@@ -191,7 +168,7 @@ export function MetricsDashboard(): React.JSX.Element {
         </div>
       )}
 
-      {/* Row 2: 2-Column Main Analytics Bento (Cross-Dataset ROC-AUC + Cobalt Summary Card) */}
+      {/* Row 2: 2-Column Main Analytics Bento */}
       {matrix && combined && (
         <div className="tx-bento-main">
           <section className="tx-card" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: "16px" }}>
@@ -200,7 +177,7 @@ export function MetricsDashboard(): React.JSX.Element {
                 Cross-Dataset Evaluation (ROC-AUC)
               </h2>
               <p style={{ margin: "3px 0 0", fontSize: "12.5px", color: "var(--tx-ink-muted)" }}>
-                Same-partition ROC-AUC across DAIGT V2, HC3, and the combined test set.
+                Same-partition ROC-AUC across DAIGT V2, HC3, and the combined test corpus.
               </p>
             </div>
 
@@ -242,12 +219,12 @@ export function MetricsDashboard(): React.JSX.Element {
             </div>
           </section>
 
-          {/* Featured Cobalt Evaluation Methodology Panel */}
+          {/* Featured Cobalt Evaluation Methodology Panel (no duplicate partition buttons) */}
           <section
             style={{
               background: "var(--tx-accent)",
               color: "#ffffff",
-              borderRadius: "var(--tx-radius-md)",
+              borderRadius: "var(--tx-radius-lg)",
               padding: "22px",
               display: "flex",
               flexDirection: "column",
@@ -263,7 +240,7 @@ export function MetricsDashboard(): React.JSX.Element {
                 Same-Partition Comparison
               </div>
               <p style={{ margin: "8px 0 0", fontSize: "13px", lineHeight: 1.55, opacity: 0.94 }}>
-                Agent 1 was trained on <strong>DAIGT V2</strong> and Agent 2 on <strong>HC3</strong>. Because their native test splits differ, cross-dataset evaluation provides the true apples-to-apples comparison.
+                Agent 1 was trained on <strong>DAIGT V2</strong> and Agent 2 on <strong>HC3</strong>. Because their native test splits differ, cross-dataset partitions provide the apples-to-apples comparison.
               </p>
             </div>
 
@@ -290,67 +267,29 @@ export function MetricsDashboard(): React.JSX.Element {
                   {(combined.langgraph_coordinator.human_fpr * 100).toFixed(2)}%
                 </strong>
               </div>
+              <div style={{ display: "flex", justifyContent: "space-between" }}>
+                <span style={{ opacity: 0.9 }}>Active Partition</span>
+                <strong>{PARTITION_LABELS[partition]}</strong>
+              </div>
             </div>
 
-            <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-              <div style={{ fontSize: "11.5px", opacity: 0.85 }}>Select partition below:</div>
-              <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-                {(Object.keys(PARTITION_LABELS) as PartitionKey[]).map((key) => {
-                  const active = partition === key;
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      onClick={() => setPartition(key)}
-                      style={{
-                        border: "1px solid rgba(255,255,255,0.35)",
-                        borderRadius: "var(--tx-radius-sm)",
-                        padding: "6px 10px",
-                        fontFamily: "var(--tx-font)",
-                        fontSize: "12px",
-                        fontWeight: 600,
-                        cursor: "pointer",
-                        background: active ? "#ffffff" : "rgba(255,255,255,0.12)",
-                        color: active ? "var(--tx-ink)" : "#ffffff",
-                      }}
-                    >
-                      {PARTITION_LABELS[key]}
-                    </button>
-                  );
-                })}
-              </div>
+            <div style={{ fontSize: "12px", opacity: 0.88, lineHeight: 1.5 }}>
+              All metrics are loaded directly from saved backend evaluation reports.
             </div>
           </section>
         </div>
       )}
 
-      {/* Row 3: Model Comparison Table */}
+      {/* Row 3: Model Comparison Table (Clean, no duplicate selector) */}
       {matrix && current && (
         <section className="tx-card" style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px" }}>
-            <div>
-              <h2 style={{ margin: 0, fontSize: "16px", fontWeight: 600 }}>
-                Model Comparison Table — {PARTITION_LABELS[partition]}
-              </h2>
-              <p style={{ margin: "2px 0 0", fontSize: "12.5px", color: "var(--tx-ink-muted)" }}>
-                Precision, Recall, F1-score, ROC-AUC, PR-AUC, calibration error, and false-positive rate from the saved JSON report.
-              </p>
-            </div>
-
-            <div className="tx-segmented" role="tablist" aria-label="Evaluation dataset partition">
-              {(Object.keys(PARTITION_LABELS) as PartitionKey[]).map((key) => (
-                <button
-                  key={key}
-                  type="button"
-                  role="tab"
-                  aria-selected={partition === key}
-                  className={partition === key ? "active" : ""}
-                  onClick={() => setPartition(key)}
-                >
-                  {PARTITION_LABELS[key]}
-                </button>
-              ))}
-            </div>
+          <div>
+            <h2 style={{ margin: 0, fontSize: "16px", fontWeight: 600 }}>
+              Model Comparison — {PARTITION_LABELS[partition]}
+            </h2>
+            <p style={{ margin: "2px 0 0", fontSize: "12.5px", color: "var(--tx-ink-muted)" }}>
+              Precision, Recall, F1-score, ROC-AUC, PR-AUC, calibration error, and false-positive rate.
+            </p>
           </div>
 
           <div className="tx-table-wrap">
@@ -394,7 +333,7 @@ export function MetricsDashboard(): React.JSX.Element {
         </section>
       )}
 
-      {/* Row 4: 2x2 Confusion Matrices */}
+      {/* Row 4: Aligned 2x2 Confusion Matrices */}
       {current && (
         <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
           <div>
@@ -402,16 +341,40 @@ export function MetricsDashboard(): React.JSX.Element {
               Confusion Matrices — {PARTITION_LABELS[partition]}
             </h2>
             <p style={{ margin: "2px 0 0", fontSize: "12.5px", color: "var(--tx-ink-muted)" }}>
-              Actual sample counts (True Negative, False Positive, False Negative, True Positive) from the saved evaluation report.
+              Sample counts and row shares (True Negative, False Positive, False Negative, True Positive) from the saved evaluation report.
             </p>
           </div>
           <div className="tx-grid-3">
-            <ConfusionMatrixCard title="Stylometric SVM" m={current.agent1_stylometric} />
-            <ConfusionMatrixCard title="TF-IDF LinearSVC" m={current.agent2_ngram} />
-            <ConfusionMatrixCard title="LangGraph Coordinator" m={current.langgraph_coordinator} />
+            <ConfusionMatrixCard
+              title="Stylometric SVM"
+              tn={current.agent1_stylometric.tn}
+              fp={current.agent1_stylometric.fp}
+              fn={current.agent1_stylometric.fn}
+              tp={current.agent1_stylometric.tp}
+              threshold={current.agent1_stylometric.threshold}
+              nSamples={current.agent1_stylometric.n_samples}
+            />
+            <ConfusionMatrixCard
+              title="TF-IDF LinearSVC"
+              tn={current.agent2_ngram.tn}
+              fp={current.agent2_ngram.fp}
+              fn={current.agent2_ngram.fn}
+              tp={current.agent2_ngram.tp}
+              threshold={current.agent2_ngram.threshold}
+              nSamples={current.agent2_ngram.n_samples}
+            />
+            <ConfusionMatrixCard
+              title="LangGraph Coordinator"
+              tn={current.langgraph_coordinator.tn}
+              fp={current.langgraph_coordinator.fp}
+              fn={current.langgraph_coordinator.fn}
+              tp={current.langgraph_coordinator.tp}
+              threshold={current.langgraph_coordinator.threshold}
+              nSamples={current.langgraph_coordinator.n_samples}
+            />
           </div>
         </div>
       )}
-    </motion.div>
+    </motion.main>
   );
 }

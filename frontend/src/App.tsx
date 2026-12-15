@@ -696,19 +696,7 @@ export function App(): React.JSX.Element {
             </main>
           )}
 
-          {navTab === "results" && (
-            <main key="results" className="tx-subpage tx-page-enter">
-              <div>
-                <h1 style={{ margin: 0, fontSize: "24px", fontWeight: 700, letterSpacing: "-0.02em" }}>
-                  Model Results
-                </h1>
-                <p style={{ margin: "4px 0 0", fontSize: "14px", color: "var(--tx-ink-secondary)" }}>
-                  Evaluation metrics, confusion matrices, and cross-dataset comparisons from saved test reports.
-                </p>
-              </div>
-              <MetricsDashboard />
-            </main>
-          )}
+          {navTab === "results" && <MetricsDashboard />}
 
           {navTab === "how" && <HowItWorks />}
         </div>
