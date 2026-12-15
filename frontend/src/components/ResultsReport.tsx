@@ -5,6 +5,7 @@ import type { AnalyzeResponse, SentenceHighlight } from "../types/api";
 import { downloadAssessmentPdf, type SentenceFilter } from "../utils/pdfReport";
 import { AgentComparisonCard } from "./AgentComparisonCard";
 import { HighlightedDocument } from "./HighlightedDocument";
+import { KpiStatCard } from "./KpiStatCard";
 
 interface ResultsReportProps {
   data: AnalyzeResponse;
@@ -146,144 +147,58 @@ export function ResultsReport({
 
       {/* Row 1: 4-Column Modern KPI Strip */}
       <div className="tx-kpi-grid">
-        <motion.section
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          whileHover={{ y: -2 }}
-          transition={{ duration: 0.22, delay: 0.04, ease: EASE }}
-          className="tx-kpi-card"
-          style={{ borderTop: `3px solid ${verdictTone}` }}
-        >
-          <div className="tx-kpi-head">
-            <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>
-              AI-Like Probability
-            </span>
-            <span style={{ position: "relative", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
-              {data.verdict === "ai_generated" && (
-                <motion.span
-                  aria-hidden="true"
-                  initial={{ scale: 0.85, opacity: 0.65 }}
-                  animate={{ scale: 1.55, opacity: 0 }}
-                  transition={{ duration: 0.85, ease: EASE, repeat: 1 }}
-                  style={{
-                    position: "absolute",
-                    inset: 0,
-                    borderRadius: "9px",
-                    border: "2px solid var(--tx-error)",
-                    pointerEvents: "none",
-                  }}
-                />
-              )}
-              <span
-                className="tx-kpi-icon"
-                style={{
-                  background: data.verdict === "ai_generated" ? "var(--tx-error-soft)" : data.verdict === "human_written" ? "var(--tx-teal-soft)" : "var(--tx-warning-soft)",
-                  color: verdictTone,
-                }}
-              >
-                <Activity size={16} />
-              </span>
-            </span>
-          </div>
-          <div style={{ fontSize: "28px", fontWeight: 700, color: verdictTone, letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>
-            <AnimatedPercent value={pct} />
-          </div>
-          <div>
-            <div style={{ height: "4px", borderRadius: "999px", background: "var(--tx-surface-subtle)", overflow: "hidden", marginBottom: "6px" }}>
-              <motion.div
-                initial={{ width: 0 }}
-                animate={{ width: `${pct ?? 0}%` }}
-                transition={{ duration: 0.65, ease: EASE }}
-                style={{ height: "100%", background: verdictTone, borderRadius: "999px" }}
-              />
-            </div>
-            <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>
-              Classification: <strong>{verdictTitle}</strong>
-            </div>
-          </div>
-        </motion.section>
+        <KpiStatCard
+          label="AI-Like Probability"
+          value={<span style={{ color: verdictTone }}><AnimatedPercent value={pct} /></span>}
+          subtext={<>Classification: <strong>{verdictTitle}</strong></>}
+          icon={<Activity size={17} />}
+          accentColor={verdictTone}
+          iconBg={data.verdict === "ai_generated" ? "var(--tx-error-soft)" : data.verdict === "human_written" ? "var(--tx-teal-soft)" : "var(--tx-warning-soft)"}
+          sparkline={data.sentences.map((s) => s.ai_probability)}
+          topAccent={verdictTone}
+          pulseOnce={data.verdict === "ai_generated"}
+          delay={0.04}
+        />
 
-        <motion.section
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          whileHover={{ y: -2 }}
-          transition={{ duration: 0.22, delay: 0.08, ease: EASE }}
-          className="tx-kpi-card"
-        >
-          <div className="tx-kpi-head">
-            <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>
-              Human-Leaning Signal
-            </span>
-            <span className="tx-kpi-icon" style={{ background: "var(--tx-teal-soft)", color: "var(--tx-teal)" }}>
-              <ShieldCheck size={16} />
-            </span>
-          </div>
-          <div style={{ fontSize: "28px", fontWeight: 700, color: "var(--tx-ink)", letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>
-            <AnimatedPercent value={humanPct} />
-          </div>
-          <div>
-            <div style={{ height: "4px", borderRadius: "999px", background: "var(--tx-surface-subtle)", overflow: "hidden", marginBottom: "6px" }}>
-              <motion.div
-                initial={{ width: 0 }}
-                animate={{ width: `${humanPct ?? 0}%` }}
-                transition={{ duration: 0.65, ease: EASE }}
-                style={{ height: "100%", background: "var(--tx-teal)", borderRadius: "999px" }}
-              />
-            </div>
-            <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>
-              Complement of calibrated score
-            </div>
-          </div>
-        </motion.section>
+        <KpiStatCard
+          label="Human-Leaning Signal"
+          value={<AnimatedPercent value={humanPct} />}
+          subtext="Complement of calibrated score"
+          icon={<ShieldCheck size={17} />}
+          accentColor="var(--tx-teal)"
+          iconBg="var(--tx-teal-soft)"
+          sparkline={data.sentences.map((s) => 1 - s.ai_probability)}
+          delay={0.08}
+        />
 
-        <motion.section
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          whileHover={{ y: -2 }}
-          transition={{ duration: 0.22, delay: 0.12, ease: EASE }}
-          className="tx-kpi-card"
-        >
-          <div className="tx-kpi-head">
-            <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>
-              Words Analyzed
-            </span>
-            <span className="tx-kpi-icon" style={{ background: "var(--tx-surface-blue)", color: "var(--tx-accent)" }}>
-              <FileText size={16} />
-            </span>
-          </div>
-          <div style={{ fontSize: "28px", fontWeight: 700, color: "var(--tx-ink)", letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>
-            {data.n_words.toLocaleString()}
-          </div>
-          <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>
-            {data.sentences.length > 0
+        <KpiStatCard
+          label="Words Analyzed"
+          value={data.n_words.toLocaleString()}
+          subtext={
+            data.sentences.length > 0
               ? `${flaggedCount} of ${data.sentences.length} scored sentences flagged`
-              : `${data.n_chars.toLocaleString()} characters`}
-          </div>
-        </motion.section>
+              : `${data.n_chars.toLocaleString()} characters`
+          }
+          icon={<FileText size={17} />}
+          accentColor="var(--tx-accent)"
+          iconBg="var(--tx-surface-blue)"
+          delay={0.12}
+        />
 
-        <motion.section
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          whileHover={{ y: -2 }}
-          transition={{ duration: 0.22, delay: 0.16, ease: EASE }}
-          className="tx-kpi-card"
-        >
-          <div className="tx-kpi-head">
-            <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>
-              Model Agreement
-            </span>
-            <span className="tx-kpi-icon" style={{ background: "var(--tx-surface-blue)", color: "var(--tx-accent)" }}>
-              <GitCompare size={16} />
-            </span>
-          </div>
-          <div style={{ fontSize: "28px", fontWeight: 700, color: "var(--tx-ink)", letterSpacing: "-0.02em", textTransform: "capitalize" }}>
-            {data.agreement_status}
-          </div>
-          <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", fontVariantNumeric: "tabular-nums" }}>
-            {Math.round(data.total_latency_ms).toLocaleString()} ms latency
-            {data.agreement_delta !== null ? ` · ${(data.agreement_delta * 100).toFixed(1)} pp delta` : ""}
-          </div>
-        </motion.section>
+        <KpiStatCard
+          label="Model Agreement"
+          value={<span style={{ textTransform: "capitalize" }}>{data.agreement_status}</span>}
+          subtext={
+            <>
+              {Math.round(data.total_latency_ms).toLocaleString()} ms latency
+              {data.agreement_delta !== null ? ` · ${(data.agreement_delta * 100).toFixed(1)} pp delta` : ""}
+            </>
+          }
+          icon={<GitCompare size={17} />}
+          accentColor="var(--tx-accent)"
+          iconBg="var(--tx-surface-blue)"
+          delay={0.16}
+        />
       </div>
 
       {/* Row 2: Main Analytics Bento (Sentence Signal Chart + Cobalt Summary Card) */}
@@ -308,12 +223,11 @@ export function ResultsReport({
               style={{
                 display: "flex",
                 alignItems: "flex-end",
-                gap: "6px",
+                gap: "4px",
                 height: "148px",
                 paddingTop: "12px",
                 borderBottom: "1px solid var(--tx-border)",
                 paddingBottom: "8px",
-                overflowX: "auto",
               }}
             >
               {data.sentences.map((s, idx) => {
@@ -338,8 +252,9 @@ export function ResultsReport({
                     animate={{ scaleY: 1 }}
                     transition={{ duration: 0.35, delay: Math.min(idx * 0.02, 0.35), ease: EASE }}
                     style={{
-                      flex: "1 0 14px",
-                      maxWidth: "36px",
+                      flex: "1 1 0px",
+                      minWidth: "4px",
+                      maxWidth: "32px",
                       height: `${heightPct}%`,
                       minHeight: "14px",
                       border: isSelected ? "2px solid var(--tx-ink)" : "none",

@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { Award, Database, GitMerge, ShieldCheck, Sliders, Target } from "lucide-react";
 import React, { useState } from "react";
 import { ConfusionMatrixCard } from "./ConfusionMatrixCard";
+import { KpiStatCard } from "./KpiStatCard";
 
 type SectionKey = "agent1" | "agent2" | "coordinator";
 
@@ -68,38 +69,46 @@ export function HowItWorks(): React.JSX.Element {
         >
           {/* Row 1: 4-Column Modern KPI Strip */}
           <div className="tx-kpi-grid">
-            <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
-              <div className="tx-kpi-head">
-                <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>ROC-AUC (DAIGT V2)</span>
-                <span className="tx-kpi-icon" style={{ background: "var(--tx-surface-blue)", color: "var(--tx-accent)" }}><Award size={16} /></span>
-              </div>
-              <div style={{ fontSize: "26px", fontWeight: 700, color: "var(--tx-accent)", letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>98.80%</div>
-              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>RBF-kernel SVM</div>
-            </motion.section>
-            <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
-              <div className="tx-kpi-head">
-                <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>Precision / Recall</span>
-                <span className="tx-kpi-icon" style={{ background: "var(--tx-surface-blue)", color: "var(--tx-accent)" }}><Target size={16} /></span>
-              </div>
-              <div style={{ fontSize: "26px", fontWeight: 700, letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>93.3% / 93.8%</div>
-              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>F1-score 93.55%</div>
-            </motion.section>
-            <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
-              <div className="tx-kpi-head">
-                <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>Human FPR</span>
-                <span className="tx-kpi-icon" style={{ background: "var(--tx-teal-soft)", color: "var(--tx-teal)" }}><ShieldCheck size={16} /></span>
-              </div>
-              <div style={{ fontSize: "26px", fontWeight: 700, color: "var(--tx-teal)", letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>4.27%</div>
-              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>117 of 2,737 human texts</div>
-            </motion.section>
-            <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
-              <div className="tx-kpi-head">
-                <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>Test Samples</span>
-                <span className="tx-kpi-icon" style={{ background: "var(--tx-teal-soft)", color: "var(--tx-teal)" }}><Database size={16} /></span>
-              </div>
-              <div style={{ fontSize: "26px", fontWeight: 700, letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>4,486</div>
-              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>Locked DAIGT V2 split</div>
-            </motion.section>
+            <KpiStatCard
+              label="ROC-AUC (DAIGT V2)"
+              value={<span style={{ color: "var(--tx-accent)" }}>98.80%</span>}
+              subtext="RBF-kernel SVM"
+              icon={<Award size={17} />}
+              accentColor="var(--tx-accent)"
+              iconBg="var(--tx-surface-blue)"
+              ringPct={98.8}
+              delay={0.04}
+            />
+            <KpiStatCard
+              label="Precision / Recall"
+              value="93.3% / 93.8%"
+              subtext="F1-score"
+              icon={<Target size={17} />}
+              accentColor="var(--tx-accent)"
+              iconBg="var(--tx-surface-blue)"
+              ringPct={93.55}
+              ringLabel="93.6%"
+              delay={0.08}
+            />
+            <KpiStatCard
+              label="Human FPR"
+              value={<span style={{ color: "var(--tx-teal)" }}>4.27%</span>}
+              subtext="117 of 2,737 human texts"
+              icon={<ShieldCheck size={17} />}
+              accentColor="var(--tx-teal)"
+              iconBg="var(--tx-teal-soft)"
+              ringPct={4.27}
+              delay={0.12}
+            />
+            <KpiStatCard
+              label="Test Samples"
+              value="4,486"
+              subtext="Locked DAIGT V2 split"
+              icon={<Database size={17} />}
+              accentColor="var(--tx-teal)"
+              iconBg="var(--tx-teal-soft)"
+              delay={0.16}
+            />
           </div>
 
           {/* Row 2: 2-Column Main Analytics Bento */}
@@ -165,38 +174,46 @@ export function HowItWorks(): React.JSX.Element {
         >
           {/* Row 1: 4-Column Modern KPI Strip */}
           <div className="tx-kpi-grid">
-            <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
-              <div className="tx-kpi-head">
-                <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>ROC-AUC (HC3)</span>
-                <span className="tx-kpi-icon" style={{ background: "var(--tx-surface-blue)", color: "var(--tx-accent)" }}><Award size={16} /></span>
-              </div>
-              <div style={{ fontSize: "26px", fontWeight: 700, color: "var(--tx-accent)", letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>99.95%</div>
-              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>Calibrated LinearSVC</div>
-            </motion.section>
-            <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
-              <div className="tx-kpi-head">
-                <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>Precision / Recall</span>
-                <span className="tx-kpi-icon" style={{ background: "var(--tx-surface-blue)", color: "var(--tx-accent)" }}><Target size={16} /></span>
-              </div>
-              <div style={{ fontSize: "26px", fontWeight: 700, letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>99.2% / 99.5%</div>
-              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>F1-score 99.38%</div>
-            </motion.section>
-            <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
-              <div className="tx-kpi-head">
-                <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>Human FPR</span>
-                <span className="tx-kpi-icon" style={{ background: "var(--tx-teal-soft)", color: "var(--tx-teal)" }}><ShieldCheck size={16} /></span>
-              </div>
-              <div style={{ fontSize: "26px", fontWeight: 700, color: "var(--tx-teal)", letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>0.51%</div>
-              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>20 of 3,903 human texts</div>
-            </motion.section>
-            <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
-              <div className="tx-kpi-head">
-                <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>Vocabulary Size</span>
-                <span className="tx-kpi-icon" style={{ background: "var(--tx-teal-soft)", color: "var(--tx-teal)" }}><Database size={16} /></span>
-              </div>
-              <div style={{ fontSize: "26px", fontWeight: 700, letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>60,000</div>
-              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>6,500 HC3 test samples</div>
-            </motion.section>
+            <KpiStatCard
+              label="ROC-AUC (HC3)"
+              value={<span style={{ color: "var(--tx-accent)" }}>99.95%</span>}
+              subtext="Calibrated LinearSVC"
+              icon={<Award size={17} />}
+              accentColor="var(--tx-accent)"
+              iconBg="var(--tx-surface-blue)"
+              ringPct={99.95}
+              delay={0.04}
+            />
+            <KpiStatCard
+              label="Precision / Recall"
+              value="99.2% / 99.5%"
+              subtext="F1-score"
+              icon={<Target size={17} />}
+              accentColor="var(--tx-accent)"
+              iconBg="var(--tx-surface-blue)"
+              ringPct={99.38}
+              ringLabel="99.4%"
+              delay={0.08}
+            />
+            <KpiStatCard
+              label="Human FPR"
+              value={<span style={{ color: "var(--tx-teal)" }}>0.51%</span>}
+              subtext="20 of 3,903 human texts"
+              icon={<ShieldCheck size={17} />}
+              accentColor="var(--tx-teal)"
+              iconBg="var(--tx-teal-soft)"
+              ringPct={0.51}
+              delay={0.12}
+            />
+            <KpiStatCard
+              label="Vocabulary Size"
+              value="60,000"
+              subtext="6,500 HC3 test samples"
+              icon={<Database size={17} />}
+              accentColor="var(--tx-teal)"
+              iconBg="var(--tx-teal-soft)"
+              delay={0.16}
+            />
           </div>
 
           {/* Row 2: 2-Column Main Analytics Bento */}
@@ -261,38 +278,44 @@ export function HowItWorks(): React.JSX.Element {
         >
           {/* Row 1: 4-Column Modern KPI Strip */}
           <div className="tx-kpi-grid">
-            <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
-              <div className="tx-kpi-head">
-                <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>Combined ROC-AUC</span>
-                <span className="tx-kpi-icon" style={{ background: "var(--tx-surface-blue)", color: "var(--tx-accent)" }}><Award size={16} /></span>
-              </div>
-              <div style={{ fontSize: "26px", fontWeight: 700, color: "var(--tx-accent)", letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>98.69%</div>
-              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>Across 10,986 test samples</div>
-            </motion.section>
-            <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
-              <div className="tx-kpi-head">
-                <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>Combined Human FPR</span>
-                <span className="tx-kpi-icon" style={{ background: "var(--tx-teal-soft)", color: "var(--tx-teal)" }}><ShieldCheck size={16} /></span>
-              </div>
-              <div style={{ fontSize: "26px", fontWeight: 700, color: "var(--tx-teal)", letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>1.28%</div>
-              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>With uncertain abstinence</div>
-            </motion.section>
-            <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
-              <div className="tx-kpi-head">
-                <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>Decision Thresholds</span>
-                <span className="tx-kpi-icon" style={{ background: "var(--tx-surface-blue)", color: "var(--tx-accent)" }}><Sliders size={16} /></span>
-              </div>
-              <div style={{ fontSize: "26px", fontWeight: 700, letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>0.10 / 0.90</div>
-              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>Human ≤10% · AI ≥90%</div>
-            </motion.section>
-            <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
-              <div className="tx-kpi-head">
-                <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>Orchestration Layer</span>
-                <span className="tx-kpi-icon" style={{ background: "var(--tx-teal-soft)", color: "var(--tx-teal)" }}><GitMerge size={16} /></span>
-              </div>
-              <div style={{ fontSize: "26px", fontWeight: 700, letterSpacing: "-0.02em" }}>LangGraph</div>
-              <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>Deterministic — no LLMs</div>
-            </motion.section>
+            <KpiStatCard
+              label="Combined ROC-AUC"
+              value={<span style={{ color: "var(--tx-accent)" }}>98.69%</span>}
+              subtext="Across 10,986 test samples"
+              icon={<Award size={17} />}
+              accentColor="var(--tx-accent)"
+              iconBg="var(--tx-surface-blue)"
+              ringPct={98.69}
+              delay={0.04}
+            />
+            <KpiStatCard
+              label="Combined Human FPR"
+              value={<span style={{ color: "var(--tx-teal)" }}>1.28%</span>}
+              subtext="With uncertain abstinence"
+              icon={<ShieldCheck size={17} />}
+              accentColor="var(--tx-teal)"
+              iconBg="var(--tx-teal-soft)"
+              ringPct={1.28}
+              delay={0.08}
+            />
+            <KpiStatCard
+              label="Decision Thresholds"
+              value="0.10 / 0.90"
+              subtext="Human ≤10% · AI ≥90%"
+              icon={<Sliders size={17} />}
+              accentColor="var(--tx-accent)"
+              iconBg="var(--tx-surface-blue)"
+              delay={0.12}
+            />
+            <KpiStatCard
+              label="Orchestration Layer"
+              value="LangGraph"
+              subtext="Deterministic — no LLMs"
+              icon={<GitMerge size={17} />}
+              accentColor="var(--tx-teal)"
+              iconBg="var(--tx-teal-soft)"
+              delay={0.16}
+            />
           </div>
 
           {/* Row 2: 2-Column Main Analytics Bento */}

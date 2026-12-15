@@ -3,6 +3,7 @@ import { AlertCircle, Database, RefreshCw, Search, ShieldAlert, ShieldCheck, Tra
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { clearHistory, fetchHistory } from "../api/client";
 import type { HistoryItem } from "../types/api";
+import { KpiStatCard } from "./KpiStatCard";
 
 type VerdictFilter = "all" | "ai_generated" | "human_written" | "uncertain";
 
@@ -102,65 +103,52 @@ export function HistoryPanel(): React.JSX.Element {
     >
       {/* Row 1: 4-Column Modern KPI Strip */}
       <div className="tx-kpi-grid">
-        <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
-          <div className="tx-kpi-head">
-            <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>Saved Scans</span>
-            <span className="tx-kpi-icon" style={{ background: "var(--tx-surface-blue)", color: "var(--tx-accent)" }}>
-              <Database size={16} />
-            </span>
-          </div>
-          <div style={{ fontSize: "28px", fontWeight: 700, letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>
-            {stats.total}
-          </div>
-          <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>
-            Stored locally in SQLite
-          </div>
-        </motion.section>
+        <KpiStatCard
+          label="Saved Scans"
+          value={stats.total}
+          subtext="Stored locally in SQLite"
+          icon={<Database size={17} />}
+          accentColor="var(--tx-accent)"
+          iconBg="var(--tx-surface-blue)"
+          sparkline={items.length >= 3 ? items.slice(0, 12).map((i) => (i.percent_ai ?? 50) / 100) : undefined}
+          delay={0.04}
+        />
 
-        <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
-          <div className="tx-kpi-head">
-            <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>AI-Leaning</span>
-            <span className="tx-kpi-icon" style={{ background: "var(--tx-error-soft)", color: "var(--tx-error)" }}>
-              <ShieldAlert size={16} />
-            </span>
-          </div>
-          <div style={{ fontSize: "28px", fontWeight: 700, letterSpacing: "-0.02em", color: "var(--tx-error)", fontVariantNumeric: "tabular-nums" }}>
-            {stats.ai}
-          </div>
-          <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>
-            Above 90% threshold
-          </div>
-        </motion.section>
+        <KpiStatCard
+          label="AI-Leaning"
+          value={<span style={{ color: "var(--tx-error)" }}>{stats.ai}</span>}
+          subtext="Above 90% threshold"
+          icon={<ShieldAlert size={17} />}
+          accentColor="var(--tx-error)"
+          iconBg="var(--tx-error-soft)"
+          ringPct={stats.total > 0 ? (stats.ai / stats.total) * 100 : 0}
+          ringLabel={stats.total > 0 ? `${Math.round((stats.ai / stats.total) * 100)}%` : "0%"}
+          delay={0.08}
+        />
 
-        <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
-          <div className="tx-kpi-head">
-            <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>Human-Leaning</span>
-            <span className="tx-kpi-icon" style={{ background: "var(--tx-teal-soft)", color: "var(--tx-teal)" }}>
-              <ShieldCheck size={16} />
-            </span>
-          </div>
-          <div style={{ fontSize: "28px", fontWeight: 700, letterSpacing: "-0.02em", color: "var(--tx-teal)", fontVariantNumeric: "tabular-nums" }}>
-            {stats.human}
-          </div>
-          <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>
-            Below 10% threshold
-          </div>
-        </motion.section>
+        <KpiStatCard
+          label="Human-Leaning"
+          value={<span style={{ color: "var(--tx-teal)" }}>{stats.human}</span>}
+          subtext="Below 10% threshold"
+          icon={<ShieldCheck size={17} />}
+          accentColor="var(--tx-teal)"
+          iconBg="var(--tx-teal-soft)"
+          ringPct={stats.total > 0 ? (stats.human / stats.total) * 100 : 0}
+          ringLabel={stats.total > 0 ? `${Math.round((stats.human / stats.total) * 100)}%` : "0%"}
+          delay={0.12}
+        />
 
-        <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
-          <div className="tx-kpi-head">
-            <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>Uncertain / Mixed</span>
-            <span className="tx-kpi-icon" style={{ background: "var(--tx-warning-soft)", color: "var(--tx-warning)" }}>
-              <AlertCircle size={16} />
-            </span>
-          </div>
-          <div style={{ fontSize: "28px", fontWeight: 700, letterSpacing: "-0.02em", color: "var(--tx-warning)", fontVariantNumeric: "tabular-nums" }}>
-            {stats.uncertain}
-          </div>
-          <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", fontVariantNumeric: "tabular-nums" }}>
-            {stats.wordsTotal.toLocaleString()} total words scanned
-          </div>
-        </motion.section>
+        <KpiStatCard
+          label="Uncertain / Mixed"
+          value={<span style={{ color: "var(--tx-warning)" }}>{stats.uncertain}</span>}
+          subtext={`${stats.wordsTotal.toLocaleString()} total words scanned`}
+          icon={<AlertCircle size={17} />}
+          accentColor="var(--tx-warning)"
+          iconBg="var(--tx-warning-soft)"
+          ringPct={stats.total > 0 ? (stats.uncertain / stats.total) * 100 : 0}
+          ringLabel={stats.total > 0 ? `${Math.round((stats.uncertain / stats.total) * 100)}%` : "0%"}
+          delay={0.16}
+        />
       </div>
 
       {/* Row 2: 2-Column Main Analytics Bento */}

@@ -3,6 +3,7 @@ import { Award, Database, Gauge, ShieldCheck } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { fetchModelsStatus } from "../api/client";
 import { ConfusionMatrixCard } from "./ConfusionMatrixCard";
+import { KpiStatCard } from "./KpiStatCard";
 
 interface MetricsBlock {
   n_samples: number;
@@ -106,65 +107,48 @@ export function MetricsDashboard(): React.JSX.Element {
       {/* Row 1: 4-Column Modern KPI Strip */}
       {current && (
         <div className="tx-kpi-grid">
-          <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
-            <div className="tx-kpi-head">
-              <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>Coordinator ROC-AUC</span>
-              <span className="tx-kpi-icon" style={{ background: "var(--tx-surface-blue)", color: "var(--tx-accent)" }}>
-                <Award size={16} />
-              </span>
-            </div>
-            <div style={{ fontSize: "28px", fontWeight: 700, color: "var(--tx-accent)", letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>
-              {(current.langgraph_coordinator.roc_auc * 100).toFixed(2)}%
-            </div>
-            <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>
-              PR-AUC {(current.langgraph_coordinator.pr_auc * 100).toFixed(2)}%
-            </div>
-          </motion.section>
+          <KpiStatCard
+            label="Coordinator ROC-AUC"
+            value={<span style={{ color: "var(--tx-accent)" }}>{(current.langgraph_coordinator.roc_auc * 100).toFixed(2)}%</span>}
+            subtext={`PR-AUC ${(current.langgraph_coordinator.pr_auc * 100).toFixed(2)}%`}
+            icon={<Award size={17} />}
+            accentColor="var(--tx-accent)"
+            iconBg="var(--tx-surface-blue)"
+            delay={0.04}
+          />
 
-          <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
-            <div className="tx-kpi-head">
-              <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>Human False-Positive Rate</span>
-              <span className="tx-kpi-icon" style={{ background: "var(--tx-teal-soft)", color: "var(--tx-teal)" }}>
-                <ShieldCheck size={16} />
-              </span>
-            </div>
-            <div style={{ fontSize: "28px", fontWeight: 700, color: "var(--tx-teal)", letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>
-              {(current.langgraph_coordinator.human_fpr * 100).toFixed(2)}%
-            </div>
-            <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>
-              {current.langgraph_coordinator.fp.toLocaleString()} false positives
-            </div>
-          </motion.section>
+          <KpiStatCard
+            label="Human False-Positive Rate"
+            value={<span style={{ color: "var(--tx-teal)" }}>{(current.langgraph_coordinator.human_fpr * 100).toFixed(2)}%</span>}
+            subtext={`${current.langgraph_coordinator.fp.toLocaleString()} false positives`}
+            icon={<ShieldCheck size={17} />}
+            accentColor="var(--tx-teal)"
+            iconBg="var(--tx-teal-soft)"
+            ringPct={current.langgraph_coordinator.human_fpr * 100}
+            delay={0.08}
+          />
 
-          <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
-            <div className="tx-kpi-head">
-              <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>Calibration (ECE / Brier)</span>
-              <span className="tx-kpi-icon" style={{ background: "var(--tx-surface-blue)", color: "var(--tx-accent)" }}>
-                <Gauge size={16} />
-              </span>
-            </div>
-            <div style={{ fontSize: "28px", fontWeight: 700, letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>
-              {(current.langgraph_coordinator.ece ?? 0).toFixed(4)}
-            </div>
-            <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", fontVariantNumeric: "tabular-nums" }}>
-              Brier {current.langgraph_coordinator.brier_score.toFixed(4)}
-            </div>
-          </motion.section>
+          <KpiStatCard
+            label="Calibration (ECE / Brier)"
+            value={(current.langgraph_coordinator.ece ?? 0).toFixed(4)}
+            subtext={`Brier ${current.langgraph_coordinator.brier_score.toFixed(4)}`}
+            icon={<Gauge size={17} />}
+            accentColor="var(--tx-accent)"
+            iconBg="var(--tx-surface-blue)"
+            delay={0.12}
+          />
 
-          <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
-            <div className="tx-kpi-head">
-              <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>Locked Test Samples</span>
-              <span className="tx-kpi-icon" style={{ background: "var(--tx-teal-soft)", color: "var(--tx-teal)" }}>
-                <Database size={16} />
-              </span>
-            </div>
-            <div style={{ fontSize: "28px", fontWeight: 700, letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>
-              {current.n_samples.toLocaleString()}
-            </div>
-            <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", fontVariantNumeric: "tabular-nums" }}>
-              Uncertain rate {(current.langgraph_coordinator.uncertain_rate * 100).toFixed(1)}%
-            </div>
-          </motion.section>
+          <KpiStatCard
+            label="Locked Test Samples"
+            value={current.n_samples.toLocaleString()}
+            subtext={PARTITION_LABELS[partition].split(" (")[0]}
+            icon={<Database size={17} />}
+            accentColor="var(--tx-warning)"
+            iconBg="var(--tx-warning-soft)"
+            ringPct={current.langgraph_coordinator.uncertain_rate * 100}
+            ringLabel={`${(current.langgraph_coordinator.uncertain_rate * 100).toFixed(0)}%`}
+            delay={0.16}
+          />
         </div>
       )}
 
