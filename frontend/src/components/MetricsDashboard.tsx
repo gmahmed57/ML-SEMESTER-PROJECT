@@ -6,10 +6,16 @@ interface MetricsBlock {
   pr_auc: number;
   roc_auc: number;
   brier_score: number;
+  ece?: number;
   f1: number;
   precision: number;
   recall: number;
   human_fpr: number;
+  tn: number;
+  fp: number;
+  fn: number;
+  tp: number;
+  threshold?: number;
 }
 
 interface EvalMatrixRow {
@@ -19,172 +25,281 @@ interface EvalMatrixRow {
   langgraph_coordinator: MetricsBlock & { uncertain_rate: number };
 }
 
+type PartitionKey = "dataset1_daigt_test" | "dataset2_hc3_test" | "combined_test";
+
+const PARTITION_LABELS: Record<PartitionKey, string> = {
+  dataset1_daigt_test: "DAIGT V2 (n = 4,486)",
+  dataset2_hc3_test: "HC3 (n = 6,500)",
+  combined_test: "Combined (n = 10,986)",
+};
+
+function ConfusionMatrixCard({
+  title,
+  m,
+}: {
+  title: string;
+  m: MetricsBlock;
+}): React.JSX.Element {
+  return (
+    <div className="tx-card" style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "8px" }}>
+        <div style={{ fontSize: "14px", fontWeight: 600 }}>{title}</div>
+        <span style={{ fontSize: "11.5px", color: "var(--tx-ink-muted)" }}>
+          Threshold {m.threshold !== undefined ? m.threshold.toFixed(2) : "0.50"} · n={m.n_samples.toLocaleString()}
+        </span>
+      </div>
+
+      <table className="tx-table">
+        <thead>
+          <tr>
+            <th>Actual / Predicted</th>
+            <th style={{ textAlign: "right" }}>Predicted Human</th>
+            <th style={{ textAlign: "right" }}>Predicted AI</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style={{ fontWeight: 600 }}>Actual Human</td>
+            <td style={{ textAlign: "right", fontWeight: 700, color: "var(--tx-teal)", background: "var(--tx-teal-soft)", fontVariantNumeric: "tabular-nums" }}>
+              {m.tn.toLocaleString()}
+              <div style={{ fontSize: "10.5px", fontWeight: 500 }}>True Negative</div>
+            </td>
+            <td style={{ textAlign: "right", fontWeight: 600, color: "var(--tx-error)", background: "var(--tx-error-soft)", fontVariantNumeric: "tabular-nums" }}>
+              {m.fp.toLocaleString()}
+              <div style={{ fontSize: "10.5px", fontWeight: 500 }}>False Positive</div>
+            </td>
+          </tr>
+          <tr>
+            <td style={{ fontWeight: 600 }}>Actual AI</td>
+            <td style={{ textAlign: "right", fontWeight: 600, color: "var(--tx-warning)", background: "var(--tx-warning-soft)", fontVariantNumeric: "tabular-nums" }}>
+              {m.fn.toLocaleString()}
+              <div style={{ fontSize: "10.5px", fontWeight: 500 }}>False Negative</div>
+            </td>
+            <td style={{ textAlign: "right", fontWeight: 700, color: "var(--tx-accent)", background: "var(--tx-surface-blue)", fontVariantNumeric: "tabular-nums" }}>
+              {m.tp.toLocaleString()}
+              <div style={{ fontSize: "10.5px", fontWeight: 500 }}>True Positive</div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 export function MetricsDashboard(): React.JSX.Element {
-  const [matrix, setMatrix] = useState<Record<string, EvalMatrixRow> | null>(null);
-  const [agent1Meta, setAgent1Meta] = useState<{ test_metrics?: MetricsBlock; selected_algorithm?: string } | null>(null);
-  const [agent2Meta, setAgent2Meta] = useState<{ test_metrics?: MetricsBlock; selected_algorithm?: string } | null>(null);
+  const [matrix, setMatrix] = useState<Record<PartitionKey, EvalMatrixRow> | null>(null);
+  const [partition, setPartition] = useState<PartitionKey>("combined_test");
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     void fetchModelsStatus()
       .then((res) => {
-        const rep = res.cross_dataset_report as { evaluation_matrix?: Record<string, EvalMatrixRow> } | undefined;
-        if (rep?.evaluation_matrix) setMatrix(rep.evaluation_matrix);
-        const a1 = res.agent1 as { metadata?: { test_metrics?: MetricsBlock; selected_algorithm?: string } } | undefined;
-        const a2 = res.agent2 as { metadata?: { test_metrics?: MetricsBlock; selected_algorithm?: string } } | undefined;
-        if (a1?.metadata) setAgent1Meta(a1.metadata);
-        if (a2?.metadata) setAgent2Meta(a2.metadata);
+        const rep = res.cross_dataset_report as
+          | { evaluation_matrix?: Record<PartitionKey, EvalMatrixRow> }
+          | undefined;
+        if (rep?.evaluation_matrix) {
+          setMatrix(rep.evaluation_matrix);
+        } else {
+          setError("Evaluation report is not available from backend.");
+        }
       })
-      .catch(() => setError("Unable to load benchmark reports from backend."));
+      .catch(() => setError("Unable to load evaluation reports from backend."));
   }, []);
 
+  const current = matrix?.[partition];
   const combined = matrix?.combined_test;
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
       {error && (
-        <div className="tx-card" role="alert" style={{ borderColor: "var(--tx-error)" }}>
+        <div className="tx-card" role="alert" style={{ borderColor: "var(--tx-error)", color: "var(--tx-error)" }}>
           {error}
         </div>
       )}
 
-      {/* Top KPI Row (Fusion-style) */}
+      {/* Methodology note on cross-dataset comparison */}
+      <section className="tx-card-accent">
+        <div style={{ fontSize: "13.5px", fontWeight: 600, color: "var(--tx-ink)" }}>
+          How to read these benchmarks
+        </div>
+        <p style={{ margin: "4px 0 0", fontSize: "13px", color: "var(--tx-ink-secondary)", lineHeight: 1.55 }}>
+          Agent 1 (Stylometric SVM) was trained on <strong>DAIGT V2</strong> and Agent 2 (TF-IDF LinearSVC) was trained on <strong>HC3</strong>. Because their primary headline test results come from different datasets, the cross-dataset partitions below provide the direct same-partition comparison.
+        </p>
+      </section>
+
+      {/* Top KPI Summary on Combined Partition */}
       {combined && (
         <div className="tx-grid-3">
-          <section className="tx-card-accent tx-stagger-1">
-            <div style={{ fontSize: "12px", opacity: 0.9 }}>Overall model score (ROC-AUC)</div>
-            <div style={{ fontSize: "30px", fontWeight: 700, marginTop: "4px" }}>
-              {combined.langgraph_coordinator.roc_auc.toFixed(4)}
+          <section className="tx-card">
+            <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)" }}>Coordinator ROC-AUC (Combined)</div>
+            <div style={{ fontSize: "28px", fontWeight: 700, marginTop: "4px", color: "var(--tx-accent)", fontVariantNumeric: "tabular-nums" }}>
+              {(combined.langgraph_coordinator.roc_auc * 100).toFixed(2)}%
             </div>
-            <div style={{ fontSize: "12px", opacity: 0.9, marginTop: "2px" }}>
-              Score from both models working together
+            <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "2px" }}>
+              PR-AUC {(combined.langgraph_coordinator.pr_auc * 100).toFixed(2)}% · Calibration ECE {(combined.langgraph_coordinator.ece ?? 0).toFixed(4)}
             </div>
           </section>
 
-          <section className="tx-card tx-stagger-2">
-            <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>Human text flagged as AI</div>
-            <div style={{ fontSize: "30px", fontWeight: 700, marginTop: "4px" }}>
+          <section className="tx-card">
+            <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)" }}>Human False-Positive Rate</div>
+            <div style={{ fontSize: "28px", fontWeight: 700, marginTop: "4px", color: "var(--tx-teal)", fontVariantNumeric: "tabular-nums" }}>
               {(combined.langgraph_coordinator.human_fpr * 100).toFixed(2)}%
             </div>
             <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "2px" }}>
-              Measured on held-out human-written samples
+              Uncertain rate {(combined.langgraph_coordinator.uncertain_rate * 100).toFixed(1)}% at threshold 0.90
             </div>
           </section>
 
-          <section className="tx-card tx-stagger-3">
-            <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>Test samples</div>
-            <div style={{ fontSize: "30px", fontWeight: 700, marginTop: "4px" }}>
+          <section className="tx-card">
+            <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)" }}>Locked Evaluation Samples</div>
+            <div style={{ fontSize: "28px", fontWeight: 700, marginTop: "4px", fontVariantNumeric: "tabular-nums" }}>
               {combined.n_samples.toLocaleString()}
             </div>
             <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)", marginTop: "2px" }}>
-              DAIGT V2 and HC3 datasets
+              DAIGT V2 (4,486) + HC3 (6,500)
             </div>
           </section>
         </div>
       )}
 
-      {/* Dataset & Language Coverage */}
-      <div className="tx-grid-2">
-        <section className="tx-card tx-stagger-1">
-          <h3 style={{ margin: "0 0 6px", fontSize: "15px", fontWeight: 600 }}>Text used for testing</h3>
-          <p style={{ margin: 0, fontSize: "13px", color: "var(--tx-ink-secondary)", lineHeight: 1.55 }}>
-            Evaluated on locked, group-disjoint test partitions from <strong>DAIGT V2</strong> (student essays, n=4,486) and <strong>HC3</strong> (Q&A across finance, medicine, Reddit, Wikipedia, n=6,500), with zero prompt or hash overlap.
-          </p>
-        </section>
-        <section className="tx-card tx-stagger-2">
-          <h3 style={{ margin: "0 0 6px", fontSize: "15px", fontWeight: 600 }}>What kinds of text are supported</h3>
-          <p style={{ margin: 0, fontSize: "13px", color: "var(--tx-ink-secondary)", lineHeight: 1.55 }}>
-            Supports <strong>English prose (≥ 40 words)</strong>. Non-English text, source code, tables, and passages under 40 words are routed to Uncertain rather than scored.
-          </p>
-        </section>
-      </div>
+      {/* A. Model Comparison Overview with Selectable Partitions */}
+      {matrix && current && (
+        <section className="tx-card" style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px" }}>
+            <div>
+              <h2 style={{ margin: 0, fontSize: "16px", fontWeight: 600 }}>
+                Model Comparison Overview
+              </h2>
+              <p style={{ margin: "2px 0 0", fontSize: "12.5px", color: "var(--tx-ink-muted)" }}>
+                Select a locked test partition to compare all three systems side by side.
+              </p>
+            </div>
 
-      {/* Visual Model Comparison Chart */}
-      {combined && (
-        <section className="tx-card tx-stagger-2">
-          <h3 style={{ margin: "0 0 4px", fontSize: "15px", fontWeight: 600 }}>
-            Compare the models
-          </h3>
-          <p style={{ margin: "0 0 16px", fontSize: "12.5px", color: "var(--tx-ink-secondary)" }}>
-            Individual detectors vs. coordinated multi-agent decision engine on ROC-AUC and Human text flagged as AI.
-          </p>
-          <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
-            {[
-              { label: `Stylometric Detector (${agent1Meta?.selected_algorithm ?? "svm_rbf"})`, roc: combined.agent1_stylometric.roc_auc, fpr: combined.agent1_stylometric.human_fpr },
-              { label: `Lexical N-Gram Detector (${agent2Meta?.selected_algorithm ?? "linear_svc_calibrated"})`, roc: combined.agent2_ngram.roc_auc, fpr: combined.agent2_ngram.human_fpr },
-              { label: "Coordinated Multi-Agent System", roc: combined.langgraph_coordinator.roc_auc, fpr: combined.langgraph_coordinator.human_fpr, highlight: true },
-            ].map((row) => (
-              <div key={row.label} style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", fontSize: "13px", flexWrap: "wrap", gap: "6px" }}>
-                  <span style={{ fontWeight: row.highlight ? 700 : 500 }}>{row.label}</span>
-                  <span style={{ color: "var(--tx-ink-secondary)" }}>
-                    ROC-AUC <strong>{row.roc.toFixed(4)}</strong> · Human FPR {(row.fpr * 100).toFixed(2)}%
-                  </span>
-                </div>
-                <div style={{ height: "8px", borderRadius: "999px", background: "var(--tx-surface-muted)", overflow: "hidden" }}>
-                  <div
-                    className="tx-bar-fill"
-                    style={{
-                      width: `${(row.roc * 100).toFixed(1)}%`,
-                      height: "100%",
-                      background: row.highlight ? "var(--tx-orange)" : "#a3a3a3",
-                      borderRadius: "999px",
-                    }}
-                  />
-                </div>
-              </div>
-            ))}
+            <div className="tx-segmented" role="tablist" aria-label="Evaluation dataset partition">
+              {(Object.keys(PARTITION_LABELS) as PartitionKey[]).map((key) => (
+                <button
+                  key={key}
+                  type="button"
+                  role="tab"
+                  aria-selected={partition === key}
+                  className={partition === key ? "active" : ""}
+                  onClick={() => setPartition(key)}
+                >
+                  {PARTITION_LABELS[key]}
+                </button>
+              ))}
+            </div>
           </div>
-        </section>
-      )}
 
-      {/* Detailed Metrics Table */}
-      <section className="tx-card tx-stagger-3">
-        <h3 style={{ margin: "0 0 4px", fontSize: "15px", fontWeight: 600 }}>
-          Full test results
-        </h3>
-        <p style={{ margin: "0 0 14px", fontSize: "12.5px", color: "var(--tx-ink-secondary)" }}>
-          Figures are taken from the saved test reports.
-        </p>
-
-        {!matrix ? (
-          <p style={{ fontSize: "13px", color: "var(--tx-ink-muted)" }}>Loading evaluation reports…</p>
-        ) : (
           <div className="tx-table-wrap">
             <table className="tx-table">
               <thead>
                 <tr>
-                  <th>Benchmark Partition</th>
-                  <th>N</th>
-                  <th>Precision</th>
-                  <th>Recall</th>
-                  <th>F1-Score</th>
-                  <th>ROC-AUC</th>
-                  <th>Human FPR</th>
-                  <th>Uncertain Rate</th>
+                  <th>System</th>
+                  <th style={{ textAlign: "right" }} title="Share of AI predictions that were actually AI">Precision</th>
+                  <th style={{ textAlign: "right" }} title="Share of actual AI passages detected">Recall</th>
+                  <th style={{ textAlign: "right" }} title="Harmonic mean of precision and recall">F1-Score</th>
+                  <th style={{ textAlign: "right" }} title="Ranking separation across all thresholds">ROC-AUC</th>
+                  <th style={{ textAlign: "right" }} title="Precision-Recall area under curve">PR-AUC</th>
+                  <th style={{ textAlign: "right" }} title="Lower Brier score indicates better probability calibration">Brier</th>
+                  <th style={{ textAlign: "right" }} title="Expected Calibration Error (lower is better)">ECE</th>
+                  <th style={{ textAlign: "right" }} title="Human-written passages flagged as AI">Human FPR</th>
                 </tr>
               </thead>
               <tbody>
-                {Object.entries(matrix).map(([name, m]) => {
-                  const c = m.langgraph_coordinator;
-                  return (
-                    <tr key={name}>
-                      <td style={{ fontWeight: 600 }}>{name}</td>
-                      <td>{m.n_samples.toLocaleString()}</td>
-                      <td>{c.precision.toFixed(4)}</td>
-                      <td>{c.recall.toFixed(4)}</td>
-                      <td>{c.f1.toFixed(4)}</td>
-                      <td style={{ fontWeight: 700, color: "var(--tx-orange)" }}>{c.roc_auc.toFixed(4)}</td>
-                      <td>{(c.human_fpr * 100).toFixed(2)}%</td>
-                      <td>{(c.uncertain_rate * 100).toFixed(1)}%</td>
-                    </tr>
-                  );
-                })}
+                {[
+                  { name: "Stylometric SVM (Agent 1)", m: current.agent1_stylometric },
+                  { name: "TF-IDF LinearSVC (Agent 2)", m: current.agent2_ngram },
+                  { name: "LangGraph Coordinator", m: current.langgraph_coordinator, highlight: true },
+                ].map((row) => (
+                  <tr key={row.name}>
+                    <td style={{ fontWeight: row.highlight ? 700 : 600, color: row.highlight ? "var(--tx-accent)" : "var(--tx-ink)" }}>
+                      {row.name}
+                    </td>
+                    <td style={{ textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{(row.m.precision * 100).toFixed(2)}%</td>
+                    <td style={{ textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{(row.m.recall * 100).toFixed(2)}%</td>
+                    <td style={{ textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{(row.m.f1 * 100).toFixed(2)}%</td>
+                    <td style={{ textAlign: "right", fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>{(row.m.roc_auc * 100).toFixed(2)}%</td>
+                    <td style={{ textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{(row.m.pr_auc * 100).toFixed(2)}%</td>
+                    <td style={{ textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{row.m.brier_score.toFixed(4)}</td>
+                    <td style={{ textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{(row.m.ece ?? 0).toFixed(4)}</td>
+                    <td style={{ textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{(row.m.human_fpr * 100).toFixed(2)}%</td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
-        )}
-      </section>
+        </section>
+      )}
+
+      {/* B. Confusion Matrices for the Selected Partition */}
+      {current && (
+        <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+          <div>
+            <h2 style={{ margin: 0, fontSize: "16px", fontWeight: 600 }}>
+              Confusion Matrices — {PARTITION_LABELS[partition]}
+            </h2>
+            <p style={{ margin: "2px 0 0", fontSize: "12.5px", color: "var(--tx-ink-muted)" }}>
+              Actual sample counts (True Negative, False Positive, False Negative, True Positive) from the saved evaluation report.
+            </p>
+          </div>
+          <div className="tx-grid-3">
+            <ConfusionMatrixCard title="Stylometric SVM" m={current.agent1_stylometric} />
+            <ConfusionMatrixCard title="TF-IDF LinearSVC" m={current.agent2_ngram} />
+            <ConfusionMatrixCard title="LangGraph Coordinator" m={current.langgraph_coordinator} />
+          </div>
+        </div>
+      )}
+
+      {/* C. Cross-Dataset ROC-AUC Comparison */}
+      {matrix && (
+        <section className="tx-card" style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+          <div>
+            <h2 style={{ margin: 0, fontSize: "16px", fontWeight: 600 }}>
+              Cross-Dataset Evaluation (ROC-AUC)
+            </h2>
+            <p style={{ margin: "2px 0 0", fontSize: "12.5px", color: "var(--tx-ink-muted)" }}>
+              Each individual agent excels on its native domain, while the LangGraph Coordinator maintains strong ROC-AUC across both datasets and the combined corpus.
+            </p>
+          </div>
+
+          <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+            {(Object.keys(PARTITION_LABELS) as PartitionKey[]).map((key) => {
+              const row = matrix[key];
+              if (!row) return null;
+              const bars = [
+                { label: "Stylometric SVM", val: row.agent1_stylometric.roc_auc * 100, color: "#94a3b8" },
+                { label: "TF-IDF LinearSVC", val: row.agent2_ngram.roc_auc * 100, color: "var(--tx-teal)" },
+                { label: "Coordinator", val: row.langgraph_coordinator.roc_auc * 100, color: "var(--tx-accent)" },
+              ];
+              return (
+                <div key={key} style={{ display: "flex", flexDirection: "column", gap: "8px", paddingBottom: "12px", borderBottom: "1px solid var(--tx-border)" }}>
+                  <div style={{ fontSize: "13.5px", fontWeight: 600 }}>{PARTITION_LABELS[key]}</div>
+                  {bars.map((b) => (
+                    <div key={b.label} style={{ display: "grid", gridTemplateColumns: "130px minmax(0, 1fr) 64px", alignItems: "center", gap: "12px", fontSize: "12.5px" }}>
+                      <span style={{ color: "var(--tx-ink-secondary)" }}>{b.label}</span>
+                      <div style={{ height: "7px", borderRadius: "999px", background: "var(--tx-surface-subtle)", overflow: "hidden" }}>
+                        <div
+                          style={{
+                            width: `${b.val.toFixed(2)}%`,
+                            height: "100%",
+                            background: b.color,
+                            borderRadius: "999px",
+                            transition: "width 0.5s var(--tx-ease)",
+                          }}
+                        />
+                      </div>
+                      <span style={{ textAlign: "right", fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>
+                        {b.val.toFixed(2)}%
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

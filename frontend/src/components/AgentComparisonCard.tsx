@@ -5,129 +5,98 @@ export function AgentComparisonCard({ data }: { data: AnalyzeResponse }): React.
   const stylo = data.agents.stylometric;
   const ngram = data.agents.ngram;
 
-  const sentScores = data.sentences.map((s) => s.ai_probability);
-  const sentMean =
-    sentScores.length > 0 ? sentScores.reduce((a, b) => a + b, 0) / sentScores.length : null;
-  const sentStd =
-    sentScores.length > 1 && sentMean !== null
-      ? Math.sqrt(sentScores.reduce((a, b) => a + (b - sentMean) ** 2, 0) / sentScores.length)
-      : null;
-
-  const cards = [
+  const models = [
     {
-      name: "Writing style",
-      explanation:
-        "Looks at sentence length, word variety, punctuation, and readability.",
-      score: stylo.p_ai !== null ? `${(stylo.p_ai * 100).toFixed(1)}% AI` : "Unavailable",
-      pct: stylo.p_ai !== null ? stylo.p_ai * 100 : 0,
-      meta: `Model: ${stylo.algorithm} · ${stylo.latency_ms} ms`,
-      signals: stylo.reasons,
+      name: "Agent 1 — Stylometric SVM",
+      method:
+        "Evaluates sentence-length rhythm, vocabulary diversity, punctuation cadence, function-word ratios, and readability features.",
+      algorithm: stylo.algorithm,
+      pAi: stylo.p_ai,
+      latency: stylo.latency_ms,
+      status: stylo.status,
+      reasons: stylo.reasons,
+      error: stylo.error,
     },
     {
-      name: "Word patterns",
-      explanation:
-        "Looks at word combinations and repeated phrases across the text.",
-      score: ngram.p_ai !== null ? `${(ngram.p_ai * 100).toFixed(1)}% AI` : "Unavailable",
-      pct: ngram.p_ai !== null ? ngram.p_ai * 100 : 0,
-      meta: `Model: ${ngram.algorithm} · ${ngram.latency_ms} ms`,
-      signals: ngram.reasons,
-    },
-    {
-      name: "Sentence patterns",
-      explanation:
-        "Checks whether similar patterns appear across different parts of the text.",
-      score:
-        sentStd !== null
-          ? `SD ${(sentStd * 100).toFixed(1)}% (Mean ${(sentMean! * 100).toFixed(1)}%)`
-          : "Not measured",
-      pct: sentMean !== null ? sentMean * 100 : 0,
-      meta: `${data.sentences.length} sentences evaluated`,
-      signals: [],
-    },
-    {
-      name: "How the models compare",
-      explanation:
-        "Compares the two model results. If they differ too much, the system does not give one clear verdict.",
-      score: data.agreement_status.toUpperCase(),
-      pct: data.agreement_delta !== null ? Math.min(100, data.agreement_delta * 100) : 0,
-      meta:
-        data.agreement_delta !== null
-          ? `Probability delta: ${(data.agreement_delta * 100).toFixed(1)} percentage points`
-          : "Delta unavailable",
-      signals: [],
+      name: "Agent 2 — TF-IDF LinearSVC",
+      method:
+        "Evaluates word (1–3) and character (3–5) TF-IDF n-gram distributions to identify formulaic transitions and repetitive phrasing.",
+      algorithm: ngram.algorithm,
+      pAi: ngram.p_ai,
+      latency: ngram.latency_ms,
+      status: ngram.status,
+      reasons: ngram.reasons,
+      error: ngram.error,
     },
   ];
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
+    <section className="tx-card" style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", gap: "10px", paddingBottom: "12px", borderBottom: "1px solid var(--tx-border)" }}>
+        <div>
+          <h3 style={{ margin: 0, fontSize: "15.5px", fontWeight: 600 }}>
+            Model-level analysis
+          </h3>
+          <p style={{ margin: "3px 0 0", fontSize: "12.5px", color: "var(--tx-ink-muted)" }}>
+            Independent calibrated probabilities and signals from each detection model.
+          </p>
+        </div>
+        <div style={{ fontSize: "12.5px", color: "var(--tx-ink-secondary)" }}>
+          Agreement: <strong style={{ textTransform: "capitalize", color: "var(--tx-ink)" }}>{data.agreement_status}</strong>
+          {data.agreement_delta !== null && (
+            <span> · {(data.agreement_delta * 100).toFixed(1)} pp difference</span>
+          )}
+        </div>
+      </div>
+
       <div className="tx-grid-2">
-        {cards.map((c, idx) => (
-          <section
-            key={c.name}
-            className={`tx-card tx-stagger-${(idx % 3) + 1}`}
-            style={{ display: "flex", flexDirection: "column", gap: "12px" }}
+        {models.map((m) => (
+          <div
+            key={m.name}
+            style={{
+              border: "1px solid var(--tx-border)",
+              borderRadius: "var(--tx-radius-md)",
+              padding: "16px",
+              display: "flex",
+              flexDirection: "column",
+              gap: "10px",
+              background: "#fafbfd",
+            }}
           >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "12px" }}>
-              <h3 style={{ margin: 0, fontSize: "15px", fontWeight: 600 }}>{c.name}</h3>
-              <span style={{ fontSize: "14px", fontWeight: 700, color: "var(--tx-orange)", whiteSpace: "nowrap" }}>
-                {c.score}
-              </span>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "10px" }}>
+              <div style={{ fontSize: "14px", fontWeight: 600, color: "var(--tx-ink)" }}>
+                {m.name}
+              </div>
+              <div style={{ fontSize: "16px", fontWeight: 700, color: "var(--tx-accent)", fontVariantNumeric: "tabular-nums" }}>
+                {m.pAi !== null ? `${(m.pAi * 100).toFixed(1)}%` : "Unavailable"}
+              </div>
             </div>
 
-            <p style={{ margin: 0, fontSize: "13px", color: "var(--tx-ink-secondary)", lineHeight: 1.5 }}>
-              {c.explanation}
+            <p style={{ margin: 0, fontSize: "12.5px", color: "var(--tx-ink-secondary)", lineHeight: 1.55 }}>
+              {m.method}
             </p>
 
-            <div style={{ height: "6px", borderRadius: "999px", background: "var(--tx-surface-muted)", overflow: "hidden" }}>
-              <div
-                className="tx-bar-fill"
-                style={{
-                  width: `${Math.max(0, Math.min(100, c.pct))}%`,
-                  height: "100%",
-                  background: "var(--tx-orange)",
-                  borderRadius: "999px",
-                }}
-              />
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: "12px", color: "var(--tx-ink-muted)", borderTop: "1px solid var(--tx-border)", paddingTop: "8px" }}>
+              <span>Algorithm: {m.algorithm}</span>
+              <span>{m.latency.toFixed(1)} ms</span>
             </div>
 
-            <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>{c.meta}</div>
+            {m.error && (
+              <div style={{ fontSize: "12px", color: "var(--tx-error)" }}>
+                {m.error}
+              </div>
+            )}
 
-            {c.signals.length > 0 && (
-              <ul style={{ margin: 0, paddingLeft: "18px", fontSize: "12.5px", color: "var(--tx-ink-secondary)", lineHeight: 1.5 }}>
-                {c.signals.map((r, i) => (
+            {m.reasons.length > 0 && (
+              <ul style={{ margin: 0, paddingLeft: "18px", fontSize: "12.5px", color: "var(--tx-ink-secondary)", lineHeight: 1.55 }}>
+                {m.reasons.map((r, i) => (
                   <li key={`${r.code}-${i}`}>{r.message}</li>
                 ))}
               </ul>
             )}
-          </section>
+          </div>
         ))}
       </div>
-
-      {data.sentences.length > 0 && (
-        <section className="tx-card tx-stagger-2" style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <h3 style={{ margin: 0, fontSize: "15px", fontWeight: 600 }}>Scores across sentences</h3>
-            <span style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>
-              {data.sentences.length} sentences
-            </span>
-          </div>
-          <div style={{ display: "flex", alignItems: "flex-end", gap: "6px", height: "84px", paddingTop: "8px" }}>
-            {data.sentences.slice(0, 36).map((s) => (
-              <div
-                key={s.index}
-                title={`Sentence #${s.index + 1}: ${(s.ai_probability * 100).toFixed(1)}%`}
-                style={{
-                  flex: 1,
-                  height: `${Math.max(10, Math.round(s.ai_probability * 100))}%`,
-                  background: s.ai_probability >= 0.5 ? "var(--tx-orange)" : "#d6d3cd",
-                  borderRadius: "4px 4px 2px 2px",
-                  transition: "height 0.5s cubic-bezier(0.22, 1, 0.36, 1)",
-                }}
-              />
-            ))}
-          </div>
-        </section>
-      )}
-    </div>
+    </section>
   );
 }
