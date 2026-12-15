@@ -48,8 +48,25 @@ function sliceToMaxWords(value: string, maxWords: number): string {
   return value;
 }
 
-const SAMPLE_AI =
-  "In contemporary society, artificial intelligence plays an increasingly pivotal role in transforming communication, education, and economic productivity. Furthermore, it is important to note that these technological advancements offer both remarkable opportunities and complex ethical challenges. Consequently, stakeholders must carefully evaluate regulatory frameworks while fostering sustainable innovation across global communities.";
+const SAMPLE_AI = `# **The Power of Small Habits in Achieving Success**
+
+Success is often considered the result of extraordinary talent, intelligence, or luck. However, the reality is that most successful people achieve their goals through small, consistent actions repeated over a long period. A person does not become successful overnight. Instead, success is built through discipline, patience, determination, and the willingness to improve every day.
+
+Small habits play an important role in shaping our future. Reading a few pages of a book daily, learning a new skill, exercising regularly, or managing time effectively may seem like simple activities. However, when these actions become part of our daily routine, they can produce remarkable results. For example, a student who studies for just one hour every day may develop a stronger understanding of a subject than someone who studies for several hours only before examinations.
+
+One of the biggest challenges people face is maintaining consistency. Many individuals begin their journey with great motivation but eventually lose interest when they do not see immediate results. They expect quick improvements and become disappointed when progress takes longer than expected. This mindset often prevents them from reaching their goals. It is important to understand that meaningful achievements require time and continuous effort.
+
+Another important factor is discipline. Motivation can change depending on our mood, environment, and circumstances, but discipline encourages us to continue working even when we do not feel motivated. Successful individuals understand that completing important tasks is not always exciting. Sometimes, progress requires making difficult decisions, sacrificing temporary pleasures, and staying focused on long-term objectives.
+
+Technology has also changed the way people develop habits and pursue success. Today, students can access thousands of educational resources through the internet. They can learn programming, improve communication skills, explore different industries, and connect with professionals worldwide. However, technology can also become a distraction when it is not used wisely. Spending excessive time on social media, entertainment, and unnecessary activities can reduce productivity. Therefore, learning to manage digital distractions is essential.
+
+Failure is another unavoidable part of personal development. People often consider failure a sign of weakness, but it can actually provide valuable lessons. Every mistake offers an opportunity to understand what went wrong and how to improve. Instead of giving up after facing difficulties, individuals should analyze their experiences and use them to make better decisions in the future.
+
+Furthermore, setting realistic goals can make personal growth easier. Large objectives sometimes feel overwhelming, especially when we do not know where to begin. Breaking them into smaller tasks makes the journey more manageable. For instance, someone who wants to become a professional software developer can start by learning programming fundamentals, practicing problem-solving, building small projects, and gradually exploring advanced technologies.
+
+The environment and people around us also influence our habits. Spending time with individuals who encourage learning, positive thinking, and personal development can improve our attitude. Similarly, maintaining a healthy balance between work, education, relationships, and physical well-being helps us remain productive without becoming exhausted.
+
+In conclusion, success is not determined by a single achievement or moment. It is the outcome of countless small decisions made consistently over time. Developing positive habits, maintaining discipline, learning from mistakes, and staying committed to our goals can gradually transform our lives. Everyone has the ability to improve, regardless of their background or current circumstances. The most important step is to begin today, remain consistent, and never underestimate the power of small actions.`;
 
 const SAMPLE_HUMAN =
   "I tried fixing the leaky kitchen tap myself on Saturday morning, which mostly meant soaking my shirt twice before realizing the washer had split down the middle. Hardware stores were packed, of course, so I waited twenty minutes behind someone buying forty pounds of grass seed. By noon the drip finally stopped, though I still don't trust my own plumbing work.";
