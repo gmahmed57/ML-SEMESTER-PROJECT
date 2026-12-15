@@ -339,12 +339,12 @@ body {
 .tx-editor-container {
   flex: 1;
   width: 100%;
-  max-width: 1120px;
+  max-width: 960px;
   margin: 0 auto;
-  padding: 28px 32px 48px;
+  padding: 28px 32px 44px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
 }
 
 .tx-editor-header {
@@ -392,8 +392,8 @@ body {
 .tx-doc-textarea {
   flex: 1;
   width: 100%;
-  min-height: 320px;
-  padding: 24px 28px;
+  min-height: 380px;
+  padding: 26px 30px;
   border: none;
   outline: none;
   resize: none;

@@ -1,31 +1,27 @@
 import "./styles/tokens.css";
 import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import {
-  AlignLeft,
   ArrowRight,
   BarChart3,
   BookOpen,
   ChevronLeft,
   ChevronRight,
-  Clock,
   FileText,
   FileUp,
   History,
   Menu,
   PenLine,
   Trash2,
-  Type,
-  Upload,
   X,
 } from "lucide-react";
-import React, { useMemo, useState } from "react";
-import { analyzeText, extractTextFromFile } from "./api/client";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { analyzeText, extractTextFromFile, fetchHistory } from "./api/client";
 import { FullScreenScanner } from "./components/FullScreenScanner";
 import { HistoryPanel } from "./components/HistoryPanel";
 import { HowItWorks } from "./components/HowItWorks";
 import { MetricsDashboard } from "./components/MetricsDashboard";
 import { ResultsReport } from "./components/ResultsReport";
-import type { AnalyzeResponse, SentenceHighlight } from "./types/api";
+import type { AnalyzeResponse, HistoryItem, SentenceHighlight } from "./types/api";
 
 type NavTab = "detector" | "history" | "results" | "how";
 type EditorMode = "write" | "upload";
@@ -47,6 +43,12 @@ async function enforceMinDuration(startedAt: number): Promise<void> {
   }
 }
 
+function recentVerdictMeta(verdict: string): { label: string; color: string } {
+  if (verdict === "ai_generated") return { label: "AI-Leaning", color: "var(--tx-error)" };
+  if (verdict === "human_written") return { label: "Human-Leaning", color: "var(--tx-teal)" };
+  return { label: "Uncertain", color: "var(--tx-warning)" };
+}
+
 export function App(): React.JSX.Element {
   const [navTab, setNavTab] = useState<NavTab>("detector");
   const [editorMode, setEditorMode] = useState<EditorMode>("write");
@@ -61,6 +63,17 @@ export function App(): React.JSX.Element {
   const [result, setResult] = useState<AnalyzeResponse | null>(null);
   const [selectedSentence, setSelectedSentence] = useState<SentenceHighlight | null>(null);
   const [saveToHistory, setSaveToHistory] = useState(true);
+  const [recentScans, setRecentScans] = useState<HistoryItem[]>([]);
+
+  const loadRecent = useCallback(() => {
+    fetchHistory()
+      .then((items) => setRecentScans(items.slice(0, 3)))
+      .catch(() => setRecentScans([]));
+  }, []);
+
+  useEffect(() => {
+    loadRecent();
+  }, [loadRecent]);
 
   const telemetry = useMemo(() => {
     const trimmed = text.trim();
@@ -73,10 +86,9 @@ export function App(): React.JSX.Element {
       readSeconds === 0
         ? "0s"
         : readSeconds < 60
-          ? `~${readSeconds}s`
-          : `~${Math.ceil(readSeconds / 60)}m`;
-    const thresholdPct = Math.min(100, Math.round((words / 40) * 100));
-    return { words, sentences, readLabel, thresholdPct };
+          ? `~${readSeconds}s read`
+          : `~${Math.ceil(readSeconds / 60)}m read`;
+    return { words, sentences, readLabel };
   }, [text]);
 
   const clearEditor = () => {
@@ -101,6 +113,7 @@ export function App(): React.JSX.Element {
       if (data.sentences.length > 0) {
         setSelectedSentence(data.sentences[0]);
       }
+      if (saveToHistory) loadRecent();
     } catch (e) {
       await enforceMinDuration(startedAt);
       setError(e instanceof Error ? e.message : "Analysis failed.");
@@ -125,6 +138,7 @@ export function App(): React.JSX.Element {
       if (data.sentences.length > 0) {
         setSelectedSentence(data.sentences[0]);
       }
+      if (saveToHistory) loadRecent();
     } catch (e) {
       await enforceMinDuration(startedAt);
       setError(e instanceof Error ? e.message : "Could not read uploaded document.");
@@ -166,7 +180,7 @@ export function App(): React.JSX.Element {
           />
         )}
 
-        {/* Modern Floating Dark Navy Sidebar with Cobalt Pill */}
+        {/* Modern Floating Dark Navy Sidebar */}
         <motion.aside
           layout
           transition={{ duration: 0.22, ease: EASE }}
@@ -232,6 +246,7 @@ export function App(): React.JSX.Element {
                     onClick={() => {
                       setNavTab(item.key);
                       setMobileNavOpen(false);
+                      if (item.key === "detector") loadRecent();
                     }}
                   >
                     {isActive && (
@@ -295,7 +310,10 @@ export function App(): React.JSX.Element {
                 filename={uploadedName}
                 selectedSentence={selectedSentence}
                 onSelectSentence={setSelectedSentence}
-                onBackToEditor={() => setResult(null)}
+                onBackToEditor={() => {
+                  setResult(null);
+                  loadRecent();
+                }}
               />
             ) : (
               <motion.main
@@ -305,156 +323,35 @@ export function App(): React.JSX.Element {
                 transition={{ duration: 0.26, ease: EASE }}
                 className="tx-editor-container"
               >
-                {/* Header Row with Input Mode Switcher */}
+                {/* Clean Page Heading + File Pill (only when a file is uploaded) */}
                 <div className="tx-editor-header">
                   <div>
                     <h1 style={{ margin: 0, fontSize: "24px", fontWeight: 700, letterSpacing: "-0.02em" }}>
                       AI Text Detector
                     </h1>
                     <p style={{ margin: "4px 0 0", fontSize: "14px", color: "var(--tx-ink-secondary)" }}>
-                      Paste prose or upload a document to inspect calibrated stylometric and n-gram signals.
+                      Write, paste, or upload a document to evaluate writing style and n-gram patterns.
                     </p>
                   </div>
 
-                  <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
-                    {uploadedName && (
-                      <div
-                        style={{
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: "7px",
-                          padding: "6px 12px",
-                          borderRadius: "var(--tx-radius-sm)",
-                          background: "var(--tx-surface-blue)",
-                          color: "var(--tx-accent)",
-                          fontSize: "12.5px",
-                          fontWeight: 600,
-                        }}
-                      >
-                        <FileText size={14} />
-                        <span>{uploadedName}</span>
-                      </div>
-                    )}
-
-                    <div className="tx-segmented" role="tablist" aria-label="Document input mode">
-                      <button
-                        type="button"
-                        role="tab"
-                        aria-selected={editorMode === "write"}
-                        className={editorMode === "write" ? "active" : ""}
-                        onClick={() => setEditorMode("write")}
-                      >
-                        Write / Paste
-                      </button>
-                      <button
-                        type="button"
-                        role="tab"
-                        aria-selected={editorMode === "upload"}
-                        className={editorMode === "upload" ? "active" : ""}
-                        onClick={() => setEditorMode("upload")}
-                      >
-                        Upload File
-                      </button>
+                  {uploadedName && (
+                    <div
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "7px",
+                        padding: "6px 12px",
+                        borderRadius: "var(--tx-radius-sm)",
+                        background: "var(--tx-surface-blue)",
+                        color: "var(--tx-accent)",
+                        fontSize: "12.5px",
+                        fontWeight: 600,
+                      }}
+                    >
+                      <FileText size={14} />
+                      <span>{uploadedName}</span>
                     </div>
-                  </div>
-                </div>
-
-                {/* Live Writing Telemetry Bento Strip */}
-                <div className="tx-kpi-grid">
-                  <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
-                    <div className="tx-kpi-head">
-                      <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>
-                        Word Count
-                      </span>
-                      <span
-                        className="tx-kpi-icon"
-                        style={{
-                          background: telemetry.words >= 40 ? "var(--tx-teal-soft)" : "var(--tx-surface-blue)",
-                          color: telemetry.words >= 40 ? "var(--tx-teal)" : "var(--tx-accent)",
-                        }}
-                      >
-                        <FileText size={16} />
-                      </span>
-                    </div>
-                    <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: "8px" }}>
-                      <span style={{ fontSize: "26px", fontWeight: 700, letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>
-                        {telemetry.words.toLocaleString()}
-                      </span>
-                      <span style={{ fontSize: "12px", fontWeight: 600, color: telemetry.words >= 40 ? "var(--tx-teal)" : "var(--tx-ink-muted)" }}>
-                        {telemetry.words >= 40 ? "Ready" : `${telemetry.words}/40 min`}
-                      </span>
-                    </div>
-                    <div style={{ height: "4px", borderRadius: "999px", background: "var(--tx-surface-subtle)", overflow: "hidden" }}>
-                      <motion.div
-                        animate={{ width: `${telemetry.thresholdPct}%` }}
-                        transition={{ duration: 0.25, ease: EASE }}
-                        style={{
-                          height: "100%",
-                          borderRadius: "999px",
-                          background: telemetry.words >= 40 ? "var(--tx-teal)" : "var(--tx-accent)",
-                        }}
-                      />
-                    </div>
-                  </motion.section>
-
-                  <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
-                    <div className="tx-kpi-head">
-                      <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>
-                        Sentences
-                      </span>
-                      <span className="tx-kpi-icon" style={{ background: "var(--tx-surface-blue)", color: "var(--tx-accent)" }}>
-                        <AlignLeft size={16} />
-                      </span>
-                    </div>
-                    <div style={{ fontSize: "26px", fontWeight: 700, letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>
-                      {telemetry.sentences.toLocaleString()}
-                    </div>
-                    <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>
-                      Up to 120 scored per scan
-                    </div>
-                  </motion.section>
-
-                  <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
-                    <div className="tx-kpi-head">
-                      <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>
-                        Characters
-                      </span>
-                      <span className="tx-kpi-icon" style={{ background: "var(--tx-teal-soft)", color: "var(--tx-teal)" }}>
-                        <Type size={16} />
-                      </span>
-                    </div>
-                    <div style={{ fontSize: "26px", fontWeight: 700, letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>
-                      {text.length.toLocaleString()}
-                    </div>
-                    <div style={{ height: "4px", borderRadius: "999px", background: "var(--tx-surface-subtle)", overflow: "hidden" }}>
-                      <div
-                        style={{
-                          width: `${Math.min(100, Math.round((text.length / 150000) * 100))}%`,
-                          height: "100%",
-                          borderRadius: "999px",
-                          background: "var(--tx-teal)",
-                          transition: "width 0.25s ease",
-                        }}
-                      />
-                    </div>
-                  </motion.section>
-
-                  <motion.section whileHover={{ y: -2 }} transition={{ duration: 0.16 }} className="tx-kpi-card">
-                    <div className="tx-kpi-head">
-                      <span style={{ fontSize: "12.5px", color: "var(--tx-ink-muted)", fontWeight: 600 }}>
-                        Estimated Read
-                      </span>
-                      <span className="tx-kpi-icon" style={{ background: "var(--tx-surface-blue)", color: "var(--tx-accent)" }}>
-                        <Clock size={16} />
-                      </span>
-                    </div>
-                    <div style={{ fontSize: "26px", fontWeight: 700, letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>
-                      {telemetry.readLabel}
-                    </div>
-                    <div style={{ fontSize: "12px", color: "var(--tx-ink-secondary)" }}>
-                      At 200 words / min
-                    </div>
-                  </motion.section>
+                  )}
                 </div>
 
                 {error && (
@@ -473,7 +370,7 @@ export function App(): React.JSX.Element {
                   </div>
                 )}
 
-                {/* Main Editorial Sheet */}
+                {/* Main Editorial Writing Sheet */}
                 <section
                   className={`tx-doc-sheet ${dragActive ? "drop-active" : ""}`}
                   onDragOver={(e) => {
@@ -485,20 +382,26 @@ export function App(): React.JSX.Element {
                 >
                   <div className="tx-doc-toolbar">
                     <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-                      <label className="tx-btn-secondary" style={{ cursor: "pointer" }}>
-                        <Upload size={13} />
-                        <span>Upload Document</span>
-                        <input
-                          type="file"
-                          accept=".txt,.md,.pdf,.docx,.doc"
-                          hidden
-                          onChange={(e) => {
-                            const f = e.target.files?.[0];
-                            if (f) void handleFile(f);
-                            e.target.value = "";
-                          }}
-                        />
-                      </label>
+                      <div className="tx-segmented" role="tablist" aria-label="Document input mode">
+                        <button
+                          type="button"
+                          role="tab"
+                          aria-selected={editorMode === "write"}
+                          className={editorMode === "write" ? "active" : ""}
+                          onClick={() => setEditorMode("write")}
+                        >
+                          Write / Paste
+                        </button>
+                        <button
+                          type="button"
+                          role="tab"
+                          aria-selected={editorMode === "upload"}
+                          className={editorMode === "upload" ? "active" : ""}
+                          onClick={() => setEditorMode("upload")}
+                        >
+                          Upload File
+                        </button>
+                      </div>
 
                       <button
                         type="button"
@@ -583,7 +486,7 @@ export function App(): React.JSX.Element {
                               void runAnalysis(text);
                             }
                           }}
-                          placeholder="Write or paste English prose here (minimum 40 words recommended), or drag and drop a .txt, .md, .pdf, or .docx file..."
+                          placeholder="Write or paste English prose here, or drag and drop a .txt, .md, .pdf, or .docx file..."
                         />
                       </motion.div>
                     ) : (
@@ -595,7 +498,7 @@ export function App(): React.JSX.Element {
                         transition={{ duration: 0.18, ease: EASE }}
                         style={{
                           flex: 1,
-                          minHeight: "320px",
+                          minHeight: "340px",
                           margin: "24px 28px",
                           border: "1.5px dashed var(--tx-border-strong)",
                           borderRadius: "var(--tx-radius-md)",
@@ -644,14 +547,30 @@ export function App(): React.JSX.Element {
                     )}
                   </AnimatePresence>
 
+                  {/* Single-Line Live Telemetry + Save Switch Footer */}
                   <div className="tx-doc-footer">
-                    <div style={{ display: "flex", alignItems: "center", gap: "16px", flexWrap: "wrap" }}>
-                      {telemetry.words > 0 && telemetry.words < 40 ? (
+                    <div style={{ display: "flex", alignItems: "center", gap: "14px", flexWrap: "wrap", fontVariantNumeric: "tabular-nums" }}>
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                        <span
+                          style={{
+                            width: "7px",
+                            height: "7px",
+                            borderRadius: "50%",
+                            background: telemetry.words >= 40 ? "var(--tx-teal)" : telemetry.words > 0 ? "var(--tx-warning)" : "var(--tx-border-strong)",
+                          }}
+                        />
+                        <strong style={{ color: "var(--tx-ink)" }}>{telemetry.words.toLocaleString()}</strong> words
+                      </span>
+                      <span>·</span>
+                      <span>{telemetry.sentences.toLocaleString()} sentences</span>
+                      <span>·</span>
+                      <span>{text.length.toLocaleString()} / 150,000 chars</span>
+                      <span>·</span>
+                      <span>{telemetry.readLabel}</span>
+                      {telemetry.words > 0 && telemetry.words < 40 && (
                         <span style={{ color: "var(--tx-warning)", fontWeight: 500 }}>
-                          Minimum 40 words recommended ({40 - telemetry.words} more)
+                          · Min 40 words ({40 - telemetry.words} more)
                         </span>
-                      ) : (
-                        <span>Supports .txt, .md, .pdf, .docx · Press Ctrl+Enter to analyze</span>
                       )}
                     </div>
 
@@ -701,6 +620,65 @@ export function App(): React.JSX.Element {
                     </button>
                   </div>
                 </section>
+
+                {/* Quiet Recent Checks Strip (shown only when saved history exists) */}
+                {recentScans.length > 0 && (
+                  <div style={{ display: "flex", flexDirection: "column", gap: "8px", marginTop: "4px" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "12.5px", color: "var(--tx-ink-muted)" }}>
+                      <span style={{ fontWeight: 600 }}>Recent Scans</span>
+                      <button
+                        type="button"
+                        onClick={() => setNavTab("history")}
+                        style={{
+                          border: "none",
+                          background: "transparent",
+                          color: "var(--tx-accent)",
+                          fontFamily: "var(--tx-font)",
+                          fontSize: "12.5px",
+                          fontWeight: 600,
+                          cursor: "pointer",
+                          padding: 0,
+                        }}
+                      >
+                        View all →
+                      </button>
+                    </div>
+                    <div className="tx-grid-3" style={{ gap: "12px" }}>
+                      {recentScans.map((item) => {
+                        const meta = recentVerdictMeta(item.verdict);
+                        return (
+                          <div
+                            key={item.request_id}
+                            className="tx-card"
+                            style={{ padding: "12px 14px", display: "flex", flexDirection: "column", gap: "6px" }}
+                          >
+                            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "12px" }}>
+                              <span style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontWeight: 600 }}>
+                                <span style={{ width: "7px", height: "7px", borderRadius: "50%", background: meta.color }} />
+                                {meta.label}
+                              </span>
+                              <span style={{ fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
+                                {item.percent_ai !== null ? `${item.percent_ai.toFixed(1)}%` : "—"}
+                              </span>
+                            </div>
+                            <div
+                              style={{
+                                fontSize: "12px",
+                                color: "var(--tx-ink-secondary)",
+                                overflow: "hidden",
+                                textOverflow: "ellipsis",
+                                whiteSpace: "nowrap",
+                              }}
+                              title={item.preview}
+                            >
+                              {item.preview || "—"}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </motion.main>
             ))}
 
