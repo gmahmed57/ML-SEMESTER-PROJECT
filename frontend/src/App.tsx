@@ -5,11 +5,12 @@ import { analyzeText, extractTextFromFile } from "./api/client";
 import { AgentComparisonCard } from "./components/AgentComparisonCard";
 import { AnalyzingOverlay } from "./components/AnalyzingOverlay";
 import { HighlightedDocument } from "./components/HighlightedDocument";
+import { HistoryPanel } from "./components/HistoryPanel";
 import { MetricsDashboard } from "./components/MetricsDashboard";
 import { ProbabilityGauge } from "./components/ProbabilityGauge";
 import type { AnalyzeResponse } from "./types/api";
 
-type NavTab = "analyzer" | "breakdown" | "benchmarks" | "about";
+type NavTab = "analyzer" | "breakdown" | "history" | "benchmarks" | "about";
 type InputTab = "paste" | "upload" | "sample";
 
 const SAMPLE_AI =
@@ -27,6 +28,7 @@ export function App(): React.JSX.Element {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<AnalyzeResponse | null>(null);
+  const [saveToHistory, setSaveToHistory] = useState(true);
 
   const wordCount = text.trim() ? text.trim().split(/\s+/).length : 0;
 
@@ -36,7 +38,7 @@ export function App(): React.JSX.Element {
     setLoading(true);
     const minAnim = new Promise((res) => setTimeout(res, 900));
     try {
-      const [data] = await Promise.all([analyzeText(passage, false), minAnim]);
+      const [data] = await Promise.all([analyzeText(passage, saveToHistory), minAnim]);
       setResult(data);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Analysis failed");
@@ -54,7 +56,7 @@ export function App(): React.JSX.Element {
       setText(extracted.text);
       setInputTab("paste");
       const minAnim = new Promise((res) => setTimeout(res, 850));
-      const [data] = await Promise.all([analyzeText(extracted.text, false), minAnim]);
+      const [data] = await Promise.all([analyzeText(extracted.text, saveToHistory), minAnim]);
       setResult(data);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not read uploaded document.");
@@ -119,6 +121,7 @@ export function App(): React.JSX.Element {
             [
               ["analyzer", "Analyzer"],
               ["breakdown", "Signal Breakdown"],
+              ["history", "Scan History"],
               ["benchmarks", "Benchmarks"],
               ["about", "About"],
             ] as const
@@ -310,6 +313,18 @@ export function App(): React.JSX.Element {
                 </div>
               )}
 
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px" }}>
+                <label style={{ display: "inline-flex", alignItems: "center", gap: "7px", fontSize: "12.5px", color: "var(--tx-ink-secondary)", cursor: "pointer", userSelect: "none" }}>
+                  <input
+                    type="checkbox"
+                    checked={saveToHistory}
+                    onChange={(e) => setSaveToHistory(e.target.checked)}
+                    style={{ accentColor: "var(--tx-orange)", cursor: "pointer" }}
+                  />
+                  Save to scan history
+                </label>
+              </div>
+
               <button
                 type="button"
                 className="tx-btn-primary"
@@ -395,6 +410,20 @@ export function App(): React.JSX.Element {
               </p>
             </section>
           )}
+        </main>
+      )}
+
+      {navTab === "history" && (
+        <main key="history" className="tx-animate-page" style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
+          <div>
+            <h1 style={{ margin: 0, fontSize: "26px", fontWeight: 700, letterSpacing: "-0.02em" }}>
+              Scan History
+            </h1>
+            <p style={{ margin: "6px 0 0", fontSize: "14.5px", color: "var(--tx-ink-secondary)" }}>
+              Review recent document checks stored locally in SQLite (hashes and short previews only — full text is never stored).
+            </p>
+          </div>
+          <HistoryPanel />
         </main>
       )}
 
