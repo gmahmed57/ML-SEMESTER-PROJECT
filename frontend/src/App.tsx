@@ -1,4 +1,5 @@
 import "./styles/tokens.css";
+import { AnimatePresence, MotionConfig } from "framer-motion";
 import {
   BarChart3,
   BookOpen,
@@ -122,8 +123,11 @@ export function App(): React.JSX.Element {
   ];
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="tx-app">
-      {loading && <FullScreenScanner filename={uploadedName} wordCount={wordCount} />}
+      <AnimatePresence>
+        {loading && <FullScreenScanner filename={uploadedName} wordCount={wordCount} />}
+      </AnimatePresence>
 
       {mobileNavOpen && (
         <div
@@ -421,6 +425,7 @@ export function App(): React.JSX.Element {
         {navTab === "how" && <HowItWorks />}
       </div>
     </div>
+    </MotionConfig>
   );
 }
 
