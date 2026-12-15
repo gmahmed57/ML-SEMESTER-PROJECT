@@ -156,7 +156,7 @@ export function ResultsReport({
           iconBg={data.verdict === "ai_generated" ? "var(--tx-error-soft)" : data.verdict === "human_written" ? "var(--tx-teal-soft)" : "var(--tx-warning-soft)"}
           sparkline={data.sentences.map((s) => s.ai_probability)}
           topAccent={verdictTone}
-          pulseOnce={data.verdict === "ai_generated"}
+          pulseAlert={data.verdict === "ai_generated"}
           delay={0.04}
         />
 

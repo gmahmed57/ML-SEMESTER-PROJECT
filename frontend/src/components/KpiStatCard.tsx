@@ -10,7 +10,7 @@ interface KpiStatCardProps {
   iconBg: string;
   sparkline?: number[];
   topAccent?: string;
-  pulseOnce?: boolean;
+  pulseAlert?: boolean;
   delay?: number;
   ringPct?: number | null;
   ringLabel?: string;
@@ -27,7 +27,7 @@ export function KpiStatCard({
   iconBg,
   sparkline,
   topAccent,
-  pulseOnce = false,
+  pulseAlert = false,
   delay = 0,
 }: KpiStatCardProps): React.JSX.Element {
   const gradId = useId();
@@ -57,21 +57,37 @@ export function KpiStatCard({
       whileHover={{ y: -2 }}
       transition={{ duration: 0.22, delay, ease: EASE }}
       className="tx-kpi-card"
-      style={topAccent ? { borderTop: `3px solid ${topAccent}` } : undefined}
+      style={{ overflow: "hidden" }}
     >
+      {topAccent && (
+        <motion.span
+          aria-hidden="true"
+          animate={pulseAlert ? { opacity: [0.45, 1, 0.45] } : { opacity: 1 }}
+          transition={pulseAlert ? { repeat: Infinity, duration: 1.6, ease: "easeInOut" } : undefined}
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            height: "3px",
+            background: topAccent,
+          }}
+        />
+      )}
+
       {/* Top Row: Clean Rounded Icon Chip */}
       <div className="tx-kpi-head">
         <span style={{ position: "relative", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
-          {pulseOnce && (
+          {pulseAlert && (
             <motion.span
               aria-hidden="true"
-              initial={{ scale: 0.85, opacity: 0.65 }}
-              animate={{ scale: 1.55, opacity: 0 }}
-              transition={{ duration: 0.85, ease: EASE, repeat: 1 }}
+              initial={{ scale: 0.85, opacity: 0.7 }}
+              animate={{ scale: 1.65, opacity: 0 }}
+              transition={{ duration: 1.5, ease: EASE, repeat: Infinity, repeatDelay: 0.35 }}
               style={{
                 position: "absolute",
                 inset: 0,
-                borderRadius: "10px",
+                borderRadius: "50%",
                 border: `2px solid ${accentColor}`,
                 pointerEvents: "none",
               }}
