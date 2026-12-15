@@ -203,7 +203,17 @@ export function ResultsReport({
 
       {/* Row 2: Main Analytics Bento (Sentence Signal Chart + Cobalt Summary Card) */}
       <div className="tx-bento-main">
-        <section className="tx-card" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: "16px" }}>
+        <section
+          className="tx-card"
+          style={{
+            minWidth: 0,
+            overflow: "hidden",
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "space-between",
+            gap: "16px",
+          }}
+        >
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "10px" }}>
             <div>
               <h2 style={{ margin: 0, fontSize: "15.5px", fontWeight: 600 }}>
@@ -221,13 +231,17 @@ export function ResultsReport({
           {data.sentences.length > 0 ? (
             <div
               style={{
-                display: "flex",
-                alignItems: "flex-end",
-                gap: "4px",
+                display: "grid",
+                gridTemplateColumns: `repeat(${data.sentences.length}, minmax(0, 1fr))`,
+                alignItems: "end",
+                gap: data.sentences.length > 75 ? "1.5px" : data.sentences.length > 35 ? "3px" : "5px",
+                width: "100%",
+                minWidth: 0,
                 height: "148px",
                 paddingTop: "12px",
                 borderBottom: "1px solid var(--tx-border)",
                 paddingBottom: "8px",
+                overflow: "hidden",
               }}
             >
               {data.sentences.map((s, idx) => {
@@ -250,15 +264,16 @@ export function ResultsReport({
                     title={`Sentence #${s.index + 1}: ${(s.ai_probability * 100).toFixed(1)}% AI-like`}
                     initial={{ scaleY: 0 }}
                     animate={{ scaleY: 1 }}
-                    transition={{ duration: 0.35, delay: Math.min(idx * 0.02, 0.35), ease: EASE }}
+                    transition={{ duration: 0.35, delay: Math.min(idx * 0.015, 0.35), ease: EASE }}
                     style={{
-                      flex: "1 1 0px",
-                      minWidth: "4px",
-                      maxWidth: "32px",
+                      width: "100%",
+                      maxWidth: "36px",
+                      justifySelf: "center",
+                      minWidth: 0,
                       height: `${heightPct}%`,
                       minHeight: "14px",
                       border: isSelected ? "2px solid var(--tx-ink)" : "none",
-                      borderRadius: "4px 4px 2px 2px",
+                      borderRadius: "3px 3px 1px 1px",
                       background: barColor,
                       opacity: selectedSentence && !isSelected ? 0.55 : 1,
                       cursor: "pointer",
