@@ -118,6 +118,10 @@ export function HighlightedDocument({
           <span style={{ width: "9px", height: "9px", borderRadius: "50%", background: "var(--tx-teal)" }} />
           Human-leaning (≤35%)
         </span>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+          <span style={{ width: "9px", height: "9px", borderRadius: "50%", background: "var(--tx-neutral)" }} />
+          Neutral / Mixed (36–49%)
+        </span>
       </div>
 
       {visibleSentences.length === 0 ? (

@@ -253,7 +253,7 @@ export function ResultsReport({
                       ? "var(--tx-moderate)"
                       : s.label === "human_leaning"
                         ? "var(--tx-teal)"
-                        : "var(--tx-accent)";
+                        : "var(--tx-neutral)";
                 const heightPct = Math.max(12, Math.round(s.ai_probability * 100));
 
                 return (
