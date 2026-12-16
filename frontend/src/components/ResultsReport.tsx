@@ -250,7 +250,7 @@ export function ResultsReport({
                   s.label === "ai_strong"
                     ? "var(--tx-error)"
                     : s.label === "ai_moderate"
-                      ? "var(--tx-warning)"
+                      ? "var(--tx-moderate)"
                       : s.label === "human_leaning"
                         ? "var(--tx-teal)"
                         : "var(--tx-accent)";

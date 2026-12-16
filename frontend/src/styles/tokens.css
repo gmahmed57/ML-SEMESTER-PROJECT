@@ -24,7 +24,9 @@
   --tx-success-soft: #eefaf3;
   --tx-warning: #b45309;
   --tx-warning-soft: #fffbeb;
-  --tx-error: #b91c1c;
+  --tx-moderate: #eab308;
+  --tx-moderate-soft: rgba(250, 204, 21, 0.25);
+  --tx-error: #dc2626;
   --tx-error-soft: #fef2f2;
 
   --tx-radius-sm: 6px;
@@ -465,13 +467,13 @@ body {
 }
 
 .tx-sent-strong {
-  background: rgba(185, 28, 28, 0.08);
+  background: rgba(220, 38, 38, 0.13);
   border-bottom: 2px solid var(--tx-error);
 }
 
 .tx-sent-moderate {
-  background: rgba(180, 83, 9, 0.08);
-  border-bottom: 2px solid var(--tx-warning);
+  background: var(--tx-moderate-soft);
+  border-bottom: 2px solid var(--tx-moderate);
 }
 
 .tx-sent-human {

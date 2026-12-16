@@ -107,15 +107,15 @@ export function HighlightedDocument({
       {/* Legend */}
       <div style={{ display: "flex", gap: "16px", flexWrap: "wrap", fontSize: "12px", color: "var(--tx-ink-secondary)" }}>
         <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
-          <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: "var(--tx-error)" }} />
+          <span style={{ width: "9px", height: "9px", borderRadius: "50%", background: "var(--tx-error)" }} />
           Strong AI-like (≥70%)
         </span>
         <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
-          <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: "var(--tx-warning)" }} />
+          <span style={{ width: "9px", height: "9px", borderRadius: "50%", background: "var(--tx-moderate)" }} />
           Moderate AI-like (50–69%)
         </span>
         <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
-          <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: "var(--tx-teal)" }} />
+          <span style={{ width: "9px", height: "9px", borderRadius: "50%", background: "var(--tx-teal)" }} />
           Human-leaning (≤35%)
         </span>
       </div>
