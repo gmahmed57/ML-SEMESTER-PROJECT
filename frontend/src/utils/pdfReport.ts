@@ -13,7 +13,22 @@ function tierLabel(label: SentenceHighlight["label"]): string {
   if (label === "ai_strong") return "Strong AI-like";
   if (label === "ai_moderate") return "Moderate AI-like";
   if (label === "human_leaning") return "Human-leaning";
-  return "Neutral";
+  return "Neutral / Mixed";
+}
+
+function tierRgb(label: SentenceHighlight["label"]): [number, number, number] {
+  if (label === "ai_strong") return [220, 38, 38];
+  if (label === "ai_moderate") return [234, 179, 8];
+  if (label === "human_leaning") return [23, 168, 146];
+  return [148, 163, 184];
+}
+
+function probRgb(pAi: number | null): [number, number, number] {
+  if (pAi === null) return [148, 163, 184];
+  if (pAi >= 0.7) return [220, 38, 38];
+  if (pAi >= 0.5) return [234, 179, 8];
+  if (pAi <= 0.35) return [23, 168, 146];
+  return [148, 163, 184];
 }
 
 function filterTitle(filter: SentenceFilter): string {
@@ -256,7 +271,7 @@ export async function downloadAssessmentPdf(
         ? `Signals: ${ag.d.reasons.map((r) => r.message).join("; ")}`
         : "Signals: None recorded";
     const rLines = wrapText(doc, reasonText, contentWidth - 24, "normal", 8.8);
-    const cardH = 44 + rLines.length * 12 + 8;
+    const cardH = 56 + rLines.length * 12 + 8;
 
     ensureSpace(cardH + 10);
     doc.setDrawColor(227, 232, 240);
@@ -269,7 +284,9 @@ export async function downloadAssessmentPdf(
     doc.text(ag.label, margin + 12, y + 18);
 
     const pText = ag.d.p_ai !== null ? `${(ag.d.p_ai * 100).toFixed(1)}% AI-like` : "Unavailable";
-    doc.setTextColor(80, 101, 232);
+    const [pr, pg, pb] = probRgb(ag.d.p_ai);
+    const isMod = ag.d.p_ai !== null && ag.d.p_ai >= 0.5 && ag.d.p_ai < 0.7;
+    doc.setTextColor(isMod ? 161 : pr, isMod ? 98 : pg, isMod ? 7 : pb);
     doc.text(pText, pageWidth - margin - 12, y + 18, { align: "right" });
 
     doc.setFont("helvetica", "normal");
@@ -278,12 +295,108 @@ export async function downloadAssessmentPdf(
     doc.text(
       `Algorithm: ${ag.d.algorithm} | Latency: ${ag.d.latency_ms.toFixed(1)} ms`,
       margin + 12,
-      y + 33
+      y + 32
     );
 
+    // Visual probability meter bar
+    const meterW = contentWidth - 24;
+    const meterY = y + 39;
+    doc.setFillColor(240, 243, 248);
+    doc.roundedRect(margin + 12, meterY, meterW, 5, 2.5, 2.5, "F");
+    if (ag.d.p_ai !== null) {
+      const fillW = Math.max(4, Math.min(meterW, ag.d.p_ai * meterW));
+      doc.setFillColor(pr, pg, pb);
+      doc.roundedRect(margin + 12, meterY, fillW, 5, 2.5, 2.5, "F");
+    }
+
     doc.setTextColor(84, 98, 120);
-    doc.text(rLines, margin + 12, y + 48);
+    doc.text(rLines, margin + 12, y + 58);
     y += cardH + 10;
+  }
+
+  // Sentence-by-Sentence Signal Distribution Bar Graph
+  if (data.sentences.length > 0) {
+    const graphCardH = 166;
+    ensureSpace(graphCardH + 16);
+
+    doc.setDrawColor(227, 232, 240);
+    doc.setFillColor(255, 255, 255);
+    doc.roundedRect(margin, y, contentWidth, graphCardH, 6, 6, "FD");
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(10.5);
+    doc.setTextColor(24, 35, 56);
+    doc.text("Sentence-by-Sentence Signal Distribution", margin + 14, y + 20);
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8.5);
+    doc.setTextColor(115, 128, 150);
+    doc.text(`${data.sentences.length} sentences`, pageWidth - margin - 14, y + 20, {
+      align: "right",
+    });
+
+    const axisLeft = margin + 38;
+    const plotRight = pageWidth - margin - 14;
+    const plotW = plotRight - axisLeft;
+    const plotTop = y + 36;
+    const plotH = 88;
+    const plotBottom = plotTop + plotH;
+
+    // Horizontal reference gridlines (100%, 50%, 0%)
+    const ticks: Array<{ pct: number; label: string }> = [
+      { pct: 1.0, label: "100%" },
+      { pct: 0.5, label: "50%" },
+      { pct: 0.0, label: "0%" },
+    ];
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(7.5);
+    for (const tk of ticks) {
+      const yy = plotBottom - tk.pct * plotH;
+      doc.setDrawColor(235, 239, 246);
+      doc.setLineWidth(0.7);
+      doc.line(axisLeft, yy, plotRight, yy);
+      doc.setTextColor(115, 128, 150);
+      doc.text(tk.label, axisLeft - 5, yy + 2.5, { align: "right" });
+    }
+
+    // Bars bounded strictly inside [axisLeft, plotRight]
+    const nBars = data.sentences.length;
+    const barGap = nBars > 75 ? 1.1 : nBars > 35 ? 2.2 : 4.0;
+    const rawBarW = (plotW - barGap * Math.max(0, nBars - 1)) / nBars;
+    const barW = Math.min(24, Math.max(1.4, rawBarW));
+    const totalBarsW = nBars * barW + Math.max(0, nBars - 1) * barGap;
+    const startX = axisLeft + Math.max(0, (plotW - totalBarsW) / 2);
+
+    data.sentences.forEach((s, i) => {
+      const [br, bg, bb] = tierRgb(s.label);
+      const bh = Math.max(4, Math.min(plotH, s.ai_probability * plotH));
+      const bx = startX + i * (barW + barGap);
+      const by = plotBottom - bh;
+      doc.setFillColor(br, bg, bb);
+      const r = Math.min(2, barW / 2.2);
+      doc.roundedRect(bx, by, barW, bh, r, r, "F");
+    });
+
+    // Color legend inside graph card
+    const legendItems: Array<{ label: string; rgb: [number, number, number] }> = [
+      { label: "Strong AI (>=70%)", rgb: [220, 38, 38] },
+      { label: "Moderate AI (50-69%)", rgb: [234, 179, 8] },
+      { label: "Neutral (36-49%)", rgb: [148, 163, 184] },
+      { label: "Human (<=35%)", rgb: [23, 168, 146] },
+    ];
+    let lx = margin + 16;
+    const ly = y + 146;
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8);
+    for (const item of legendItems) {
+      doc.setFillColor(item.rgb[0], item.rgb[1], item.rgb[2]);
+      doc.circle(lx + 3, ly - 2.5, 3, "F");
+      doc.setTextColor(84, 98, 120);
+      doc.text(item.label, lx + 9, ly);
+      lx += doc.getTextWidth(item.label) + 24;
+    }
+
+    y += graphCardH + 14;
   }
 
   // Sentence-Level Breakdown Section
@@ -332,13 +445,17 @@ export async function downloadAssessmentPdf(
       doc.setFillColor(250, 251, 253);
       doc.roundedRect(margin, y, contentWidth, rowH, 4, 4, "FD");
 
-      // Header row inside sentence card
+      // Header row inside sentence card with tier color dot
+      const [tr, tg, tb] = tierRgb(s.label);
+      doc.setFillColor(tr, tg, tb);
+      doc.circle(margin + 15, y + 14, 3, "F");
+
       doc.setFont("helvetica", "bold");
       doc.setFontSize(9);
       doc.setTextColor(24, 35, 56);
-      doc.text(`#${s.index + 1} - ${tierLabel(s.label)}`, margin + 12, y + 17);
+      doc.text(`#${s.index + 1} - ${tierLabel(s.label)}`, margin + 23, y + 17);
 
-      doc.setTextColor(80, 101, 232);
+      doc.setTextColor(s.label === "ai_moderate" ? 161 : tr, s.label === "ai_moderate" ? 98 : tg, s.label === "ai_moderate" ? 7 : tb);
       doc.text(
         `${(s.ai_probability * 100).toFixed(1)}% AI-like`,
         pageWidth - margin - 12,
