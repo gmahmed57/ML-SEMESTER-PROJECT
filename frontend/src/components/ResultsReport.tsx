@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import type { AnalyzeResponse, SentenceHighlight } from "../types/api";
 import { downloadAssessmentPdf, type SentenceFilter } from "../utils/pdfReport";
 import { AgentComparisonCard } from "./AgentComparisonCard";
-import { HighlightedDocument } from "./HighlightedDocument";
+import { HighlightedDocument, SentenceTierLegend } from "./HighlightedDocument";
 import { KpiStatCard } from "./KpiStatCard";
 
 interface ResultsReportProps {
@@ -290,6 +290,8 @@ export function ResultsReport({
               Per-sentence signal visualization requires at least 40 words.
             </div>
           )}
+
+          <SentenceTierLegend />
 
           <div style={{ fontSize: "12px", color: "var(--tx-ink-muted)", lineHeight: 1.5 }}>
             {data.disclaimer}

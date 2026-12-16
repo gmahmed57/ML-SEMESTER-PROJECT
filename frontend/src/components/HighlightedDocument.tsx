@@ -2,6 +2,29 @@ import React from "react";
 import type { SentenceHighlight } from "../types/api";
 import type { SentenceFilter } from "../utils/pdfReport";
 
+export function SentenceTierLegend(): React.JSX.Element {
+  return (
+    <div style={{ display: "flex", gap: "14px", flexWrap: "wrap", fontSize: "12px", color: "var(--tx-ink-secondary)" }}>
+      <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+        <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: "var(--tx-error)" }} />
+        Strong AI-like (≥70%)
+      </span>
+      <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+        <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: "var(--tx-moderate)" }} />
+        Moderate AI-like (50–69%)
+      </span>
+      <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+        <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: "var(--tx-neutral)" }} />
+        Neutral / Mixed (36–49%)
+      </span>
+      <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+        <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: "var(--tx-teal)" }} />
+        Human-leaning (≤35%)
+      </span>
+    </div>
+  );
+}
+
 interface HighlightedDocumentProps {
   sentences: SentenceHighlight[];
   selectedIndex: number | null;
@@ -105,24 +128,7 @@ export function HighlightedDocument({
       </div>
 
       {/* Legend */}
-      <div style={{ display: "flex", gap: "16px", flexWrap: "wrap", fontSize: "12px", color: "var(--tx-ink-secondary)" }}>
-        <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
-          <span style={{ width: "9px", height: "9px", borderRadius: "50%", background: "var(--tx-error)" }} />
-          Strong AI-like (≥70%)
-        </span>
-        <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
-          <span style={{ width: "9px", height: "9px", borderRadius: "50%", background: "var(--tx-moderate)" }} />
-          Moderate AI-like (50–69%)
-        </span>
-        <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
-          <span style={{ width: "9px", height: "9px", borderRadius: "50%", background: "var(--tx-teal)" }} />
-          Human-leaning (≤35%)
-        </span>
-        <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
-          <span style={{ width: "9px", height: "9px", borderRadius: "50%", background: "var(--tx-neutral)" }} />
-          Neutral / Mixed (36–49%)
-        </span>
-      </div>
+      <SentenceTierLegend />
 
       {visibleSentences.length === 0 ? (
         <p style={{ margin: "6px 0", fontSize: "13px", color: "var(--tx-ink-muted)" }}>
